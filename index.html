@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5B3CC4"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="Plan a pub crawl and play drinking games with your group. 18+. Drink responsibly."><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5B3CC4"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="Plan a pub crawl and play party games with your group. 18+. Drink responsibly."><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Pub Pass</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -819,6 +819,7 @@ body:not(.ingame) .games .shotbtn .sb-s, .gpitem .sb-s { display: -webkit-box; -
 body:not(.ingame) .games section { margin-bottom: 6px; }
 body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 44px; flex: none; }
 #wlHost, #wlJoin, .stitchbtn { display: none !important; }
+#crkBtn, #crkPanel, #bcBtn, #bcPanel, .pkstake, .pkkit, #pkKit { display: none !important; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -852,7 +853,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
         <li><span aria-hidden="true">🥤</span> A soft drink is always an allowed swap</li>
         <li><span aria-hidden="true">🤝</span> Look after your mates</li>
       </ul>
-      <p>You choose what you drink and how much. The organiser and the app are not responsible for what happens on the night.</p>
+      <p>You choose what you drink and how much. Soft drinks and water count as playing too, so never feel pressured to drink, and never drink and drive. The organiser and the app are not responsible for what happens on the night. For advice, visit <a href="https://www.drinkaware.co.uk" target="_blank" rel="noopener">Drinkaware</a>.</p>
       <label class="agree"><input type="checkbox" id="wlAge"><span>I am 18 or over, I accept the risk and I am in</span></label>
     </div>
     <p class="unlock" id="wlUnlock">Tick the box to go in 👆</p>
@@ -1108,7 +1109,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
         <summary>How it works</summary>
         <ol>
           <li>Best for 1v1 or doubles. Every pub is one game of a tennis set.</li>
-          <li>At each pub, play quick head-to-head challenges: pool, darts, rock-paper-scissors, a drink race, a beer-mat flip, or first to spot an item. Each one wins a point.</li>
+          <li>At each pub, play quick head-to-head challenges: pool, darts, rock-paper-scissors, a beer-mat flip, or first to spot an item. Each one wins a point.</li>
           <li>Points go 15, 30, 40, then Game. At 40-40 it is deuce: win two points in a row to take the game.</li>
           <li>Winning the pub wins the game. First side to 6 games wins the set. If nobody gets there, most games by the last pub wins.</li>
         </ol>
@@ -1130,7 +1131,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
         <summary>How it works</summary>
         <ol>
           <li>Every pub is a lap. Each lap has a set drink and a quick quiz question as the alternative.</li>
-          <li>Race to finish the drink (or answer the quiz) and enter everyone's finishing order for that pub.</li>
+          <li>Take on the challenge (a drink at your own pace, or the quiz) and enter everyone's finishing order for that pub.</li>
           <li>Points per lap: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1 for 1st to 10th. Most points at the end wins the Grand Prix.</li>
           <li>Pit stops: every player must take two during the night, a pint of water or a snack. Tick one off in the pub where you take it. Each missed pit stop is a 10 point penalty.</li>
         </ol>
@@ -1150,7 +1151,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
         <ol>
           <li>Every pub is a turn at the table. Players alternate between reds and colours to build the highest break.</li>
           <li>You must pot a red (1 point) at one pub before you can try a colour at the next. After a colour, you are back on the reds.</li>
-          <li>Failing to finish your drink or challenge in the allotted time is a foul. It ends your break and gives 4 points to the next player.</li>
+          <li>Not completing your challenge in the allotted time is a foul. It ends your break and gives 4 points to the next player.</li>
           <li>Most points wins. The highest break is shown too, and breaks ties.</li>
         </ol>
       </details>
@@ -1215,8 +1216,8 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       <details class="rules" open>
         <summary>How it works</summary>
         <ol>
-          <li>At every pub, each player bets on a different horse in a virtual race.</li>
-          <li>Once everyone has bet, tap Start the race. The horses run and the finishing order is drawn at random.</li>
+          <li>At every pub, each player picks a different horse in a virtual race.</li>
+          <li>Once everyone has picked, tap Start the race. The horses run and the finishing order is drawn at random.</li>
           <li>Every player gets a horse, and every horse runs to the finish. The last horse to cross the line is the loser, and its backer does that pub's forfeit.</li>
           <li>Every pub has its own forfeit, already picked. Everyone sets their own limit, and a soft drink is always a fine swap.</li>
         </ol>
@@ -1250,10 +1251,10 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       <details class="rules" open>
         <summary>How it works</summary>
         <ol>
-          <li>Everyone puts the same amount into the kitty, £5 to start with or whatever you agree.</li>
+          <li>Everyone plays for bragging rights. Nobody puts any money in.</li>
           <li>At every pub, tap Deal. Each player gets one random card, face up.</li>
           <li>Your cards add up as the crawl goes on. At the end, your best five-card poker hand counts.</li>
-          <li>The best hand wins the kitty. If hands tie, the kitty is split.</li>
+          <li>The best hand wins and picks the challenge at the next pub. If hands tie, you share the win.</li>
         </ol>
       </details>
       <div class="pkstake"><span>Each player puts in</span><span class="wlstep"><button type="button" id="pkMinus" aria-label="Lower the stake">&minus;</button><span>£<input type="number" id="pkStake" min="1" max="999" inputmode="numeric" aria-label="Stake per player in pounds"></span><button type="button" id="pkPlus" aria-label="Raise the stake">+</button></span></div>
@@ -1290,8 +1291,8 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
         <ol>
           <li>At every pub the app picks an object and secretly picks who starts with it. Tap "Show mine" to find out if it's you.</li>
           <li>The holder can pass the object to anyone at any time, and they have to take it. Do it on the sly, nobody else should see.</li>
-          <li>When the last drink at the pub is finished, the host taps who is holding it. They do a shot.</li>
-          <li>The app counts the shots over the whole crawl.</li>
+          <li>When it is time to leave the pub, the host taps who is holding it. They do the forfeit (a sip, a soft drink or a dare).</li>
+          <li>The app counts the forfeits over the whole crawl.</li>
         </ol>
       </details>
     </div>
@@ -1325,7 +1326,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
         <summary>How it works</summary>
         <ol>
           <li>The host secretly assigns 2 or 3 players as Traitors. Everyone else is Faithful. Tap "Show mine" to see your own role.</li>
-          <li>At every pub the group does a small team challenge. Win it and the prize pot grows (free shots, the final round paid for, and so on). The winning side enjoys the pot at the end and the losing side pays for it.</li>
+          <li>At every pub the group does a small team challenge. Win it and the prize pot grows (bragging rights, the next pub's pick, and so on). The winning side enjoys the pot at the end and the losing side takes the forfeit.</li>
           <li>After a pub, the Traitors secretly murder one Faithful by texting the host, who taps the victim into the app.</li>
           <li>At every second stop the group votes to banish a suspected Traitor. Their role is revealed.</li>
           <li>The Faithful win if every Traitor is banished. The Traitors win if they equal the Faithful, or are still standing at the last pub.</li>
@@ -1880,7 +1881,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     if (state.pkOn) { if (state.players.length < 2) return "Add at least two players first."; if (!state.pk.res[pi]) return "Deal the cards first."; return ""; }
     if (state.rrOn) { if (state.players.length < 2) return "Add at least two players first."; var rrr = state.rr.res[pi]; if (!rrr) return "Spin the roulette first."; if (rrRunning(rrr)) return "The wheel is still spinning."; return ""; }
     if (state.hrOn) { if (state.players.length < 2) return "Add at least two players first."; if (state.hr.race[pi] && hrRunning(pi)) return "The race is still running. Wait for the finish.";
-      if (!state.hr.race[pi]) return hrUnbet(pi).length ? "Everyone needs to bet on a horse, then tap Start the race." : "Tap Start the race first."; return ""; }
+      if (!state.hr.race[pi]) return hrUnbet(pi).length ? "Everyone needs to pick a horse, then tap Start the race." : "Tap Start the race first."; return ""; }
     if (state.arOn) { var am = arMissing(pi); return am.length ? "Not done yet. Enter what " + am.map(function (pl) { return pl.name; }).join(", ") + " actually hit." : ""; }
     if (state.rgOn) { if (!rgReady()) return "Put at least one player in each team in the Pub Rugby box first."; return rgWhy(pi); }
     if (state.f1On) return f1Why(pi);
@@ -2145,7 +2146,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   }
   /* ---- Pub Tennis: each pub is a game, first side to 6 games takes the set ---- */
   var TEN_PTS = ["0", "15", "30", "40"];
-  var TEN_POOL = ["Game of pool, one frame", "Darts: closest to the bull wins", "Rock-paper-scissors, first to win the round", "Timed drink race", "Beer-mat flip contest", "First to spot a dartboard", "First to spot a fruit machine", "First to spot a pub dog or a portrait of a dog", "Coin toss on the bar, closest to the edge wins", "Shove ha'penny with coins, closest to the line wins"];
+  var TEN_POOL = ["Game of pool, one frame", "Darts: closest to the bull wins", "Rock-paper-scissors, first to win the round", "Timed pub quiz question", "Beer-mat flip contest", "First to spot a dartboard", "First to spot a fruit machine", "First to spot a pub dog or a portrait of a dog", "Coin toss on the bar, closest to the edge wins", "Shove ha'penny with coins, closest to the line wins"];
   function tenSides() {
     var n = { A: 0, B: 0 };
     state.players.forEach(function (pl) {
@@ -2391,7 +2392,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   }
   /* ---- Pub Rugby: a try is 5, the conversion is 2 ---- */
   var RG_TRY = 5, RG_CONV = 2;
-  var RG_MAIN = ["Everyone on the team finishes the designated drink", "Win a game of pool against the locals", "Win a game of darts against the locals", "Everyone finishes a half-pint inside two minutes", "Win a game of dominoes or cards against another table", "Everyone on the team finishes a soft drink and a bag of crisps"];
+  var RG_MAIN = ["Everyone on the team completes the designated challenge", "Win a game of pool against the locals", "Win a game of darts against the locals", "Everyone on the team names a different drink brand, no repeats", "Win a game of dominoes or cards against another table", "Everyone on the team finishes a soft drink and a bag of crisps"];
   var RG_KICK = ["Bounce a coin into a shot glass", "Flip a coaster and catch it", "Land a bottle top in a pint glass", "Flip a beer mat and catch it", "Toss a coin onto a saucer from a metre away"];
   function rgSides() {
     var n = { A: 0, B: 0 };
@@ -2652,7 +2653,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       out += '<div class="bgrow"><div class="bgname"><span>' + esc(pl.name) + '</span></div><div class="bgbtns"><select class="fpos" data-hh="' + pi + ':' + pl.id + '" aria-label="Horse for ' + esc(pl.name) + '">' + opts + '</select></div></div>';
     });
     out += '</div><div class="bgbtns" style="justify-content:center"><button type="button" class="bgb on" data-hrace="' + pi + '"' + (hrUnbet(pi).length ? " disabled" : "") + '>Start the race</button></div>' +
-      '<span class="gnote">' + (hrUnbet(pi).length ? "Everyone needs to bet on a different horse first." : "All bets are in.") + '</span>';
+      '<span class="gnote">' + (hrUnbet(pi).length ? "Everyone needs to pick a different horse first." : "All picks are in.") + '</span>';
     return out;
   }
   function hrSummary(eff) {
@@ -2682,7 +2683,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var on = state.hrOn, b = $("hrBtn");
     b.setAttribute("aria-pressed", on ? "true" : "false");
     b.classList.toggle("on", on);
-    $("hrSub").textContent = on ? "On. " + eff.length + (eff.length === 1 ? " race" : " races") + ", last horse does the forfeit." : "Bet on a horse, last one does the forfeit";
+    $("hrSub").textContent = on ? "On. " + eff.length + (eff.length === 1 ? " race" : " races") + ", last horse does the forfeit." : "Pick a horse, last one does the forfeit";
     $("hrPanel").hidden = !on;
     if (on) hrAssign(eff);
   }
@@ -3237,7 +3238,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     });
     $("route").innerHTML = html;
     hrAnimate();
-    $("sumA").textContent = state.ptOn ? eff.length + (eff.length === 1 ? " round of paranoia" : " rounds of paranoia") : state.bcOn ? eff.length + (eff.length === 1 ? " race" : " races") : state.rlOn ? eff.length + (eff.length === 1 ? " pass-the-parcel round" : " pass-the-parcel rounds") : state.smOn ? eff.length + (eff.length === 1 ? " mission" : " missions") : state.pkOn ? eff.length + (eff.length === 1 ? " card" : " cards") + ", kitty £" + pkKitty() : state.rrOn ? eff.length + (eff.length === 1 ? " round" : " rounds") : state.hrOn ? eff.length + (eff.length === 1 ? " race" : " races") : state.arOn ? eff.length + (eff.length === 1 ? " target" : " targets") : state.rgOn ? eff.length + (eff.length === 1 ? " pub, " : " pubs, ") + "score " + rgTotals(eff).A.pts + "–" + rgTotals(eff).B.pts : state.f1On ? eff.length + (eff.length === 1 ? " lap" : " laps") : state.snkOn ? eff.length + (eff.length === 1 ? " turn" : " turns") : state.tenOn ? eff.length + (eff.length === 1 ? " pub, " : " pubs, ") + "set " + tenSet(eff).A + "–" + tenSet(eff).B : state.hoopOn ? eff.length + (eff.length === 1 ? " pub, " : " pubs, ") + "one shot each" : state.bowlOn ? eff.length + (eff.length === 1 ? " frame" : " frames") : state.cricketOn ? eff.length + (eff.length === 1 ? " pub" : " pubs") : state.golfOn
+    $("sumA").textContent = state.ptOn ? eff.length + (eff.length === 1 ? " round of paranoia" : " rounds of paranoia") : state.bcOn ? eff.length + (eff.length === 1 ? " race" : " races") : state.rlOn ? eff.length + (eff.length === 1 ? " pass-the-parcel round" : " pass-the-parcel rounds") : state.smOn ? eff.length + (eff.length === 1 ? " mission" : " missions") : state.pkOn ? eff.length + (eff.length === 1 ? " card" : " cards") + "" : state.rrOn ? eff.length + (eff.length === 1 ? " round" : " rounds") : state.hrOn ? eff.length + (eff.length === 1 ? " race" : " races") : state.arOn ? eff.length + (eff.length === 1 ? " target" : " targets") : state.rgOn ? eff.length + (eff.length === 1 ? " pub, " : " pubs, ") + "score " + rgTotals(eff).A.pts + "–" + rgTotals(eff).B.pts : state.f1On ? eff.length + (eff.length === 1 ? " lap" : " laps") : state.snkOn ? eff.length + (eff.length === 1 ? " turn" : " turns") : state.tenOn ? eff.length + (eff.length === 1 ? " pub, " : " pubs, ") + "set " + tenSet(eff).A + "–" + tenSet(eff).B : state.hoopOn ? eff.length + (eff.length === 1 ? " pub, " : " pubs, ") + "one shot each" : state.bowlOn ? eff.length + (eff.length === 1 ? " frame" : " frames") : state.cricketOn ? eff.length + (eff.length === 1 ? " pub" : " pubs") : state.golfOn
       ? eff.length + (eff.length === 1 ? " hole, par " : " holes, par ") + eff.reduce(function (s, q) { return s + holePar(q); }, 0)
       : eff.length + (eff.length === 1 ? " pub, " : " pubs, ") + drinkWord(drinkTotal);
     renderGolfResults(eff);
@@ -3984,7 +3985,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     render();
   }
   function pkBox(pi, active, last, eff) {
-    var res = state.pk.res[pi], out = '<div class="pkbox"><div class="pkkit">Kitty £' + pkKitty() + " (" + state.players.length + " × £" + state.pk.stake + ")</div>";
+    var res = state.pk.res[pi], out = '<div class="pkbox">';
     if (res) {
       var fresh = Date.now() - res.t < 900;
       out += '<div class="pkrows">' + state.players.map(function (p) {
@@ -4002,12 +4003,12 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   function renderPk(eff) {
     var on = state.pkOn, b = $("pkBtn");
     b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", on);
-    $("pkSub").textContent = on ? "On. £" + state.pk.stake + " each, best hand takes the kitty." : "£5 each, one card per pub, best hand wins";
+    $("pkSub").textContent = on ? "On. Best hand wins bragging rights." : "One card per pub, best hand wins";
     $("pkPanel").hidden = !on;
     if (on) {
       var inp = $("pkStake"); if (document.activeElement !== inp) inp.value = state.pk.stake;
       var w = pkWait(); inp.disabled = w; $("pkMinus").disabled = w || state.pk.stake <= 1; $("pkPlus").disabled = w;
-      $("pkKit").textContent = "Kitty: £" + pkKitty() + (state.players.length ? " (" + state.players.length + " × £" + state.pk.stake + ")" : ". Add who's coming to see it grow.");
+      $("pkKit").textContent = "";
     }
   }
   function pkSetStake(v) { v = Math.round(+v); if (!(v >= 1)) v = 1; state.pk.stake = Math.min(999, v); render(); }
@@ -4024,12 +4025,12 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var top = rows[0], winners = rows.filter(function (r) { return pkCmp(r.best, top.best) === 0; }), kit = pkKitty();
     var share = Math.floor(kit * 100 / winners.length) / 100;
     var names = winners.map(function (r) { return r.name; }).join(", ").replace(/, ([^,]*)$/, " and $1");
-    $("pkwin").textContent = winners.length === 1 ? names + " wins the kitty of £" + kit + " with " + pkName(top.best).toLowerCase() + "." : names + " tie with " + pkName(top.best).toLowerCase() + " and split the kitty, £" + share.toFixed(2) + " each.";
+    $("pkwin").textContent = winners.length === 1 ? names + " wins with " + pkName(top.best).toLowerCase() + "." : names + " tie with " + pkName(top.best).toLowerCase() + " and share the win.";
     var h = "<thead><tr><th>#</th><th>Player</th><th>Best hand</th><th>Cards</th></tr></thead><tbody>";
     rows.forEach(function (r, i) { h += "<tr><td>" + (i + 1) + "</td><td><b>" + esc(r.name) + "</b></td><td>" + esc(pkName(r.best)) + '</td><td><span class="pkhand" style="justify-content:flex-start">' + r.best.cards.map(function (c) { return pkCard(c); }).join("") + "</span></td></tr>"; });
     $("pktbl").innerHTML = h + "</tbody>";
     var sym = function (c) { return (c[0] === "T" ? "10" : c[0]) + PK_SYM[c[1]]; };
-    $("pkWa").href = waLink("Pub Pass: Pub Poker showdown\n" + $("pkwin").textContent + "\n\n" + rows.map(function (r, i) { return (i + 1) + ". " + r.name + ": " + pkName(r.best) + " (" + r.best.cards.map(sym).join(" ") + ")"; }).join("\n") + "\n\nKitty £" + kit + " (" + state.players.length + " × £" + state.pk.stake + ").");
+    $("pkWa").href = waLink("Pub Pass: Pub Poker showdown\n" + $("pkwin").textContent + "\n\n" + rows.map(function (r, i) { return (i + 1) + ". " + r.name + ": " + pkName(r.best) + " (" + r.best.cards.map(sym).join(" ") + ")"; }).join("\n") + "");
   }
   $("pkBtn").addEventListener("click", function () { setGame("pk"); });
   /* ================= Secret Mission ================= */
@@ -4309,7 +4310,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   $("bcBtn").addEventListener("click", function () { setGame("bc"); });
   /* ================= Pub Traitors ================= */
   var PT_CH = ["Beat the clock: everyone finishes their drink within 8 minutes.", "Win a round of the pub quiz, a quiz machine or any game in the pub.", "Get three strangers to join in one big group cheers.", "Name 12 pub names in 60 seconds, one person at a time, no repeats.", "Stack a beer mat tower of 5 mats before anyone knocks it over, in 60 seconds.", "Get a member of bar staff to tell you their best story from behind the bar.", "Everyone secretly writes a number from 1 to 10. Get everyone to match in 3 tries, with no talking about numbers.", "Recreate a famous film poster as a group photo in 60 seconds.", "Get the whole group to say the same word at the same time, three times in a row.", "Everyone names a different animal in turn, no repeats, no hesitation, for 30 seconds.", "Pass a coin around the whole group, behind backs, without it dropping, in 30 seconds.", "Get a stranger to guess the group's most unlikely fact.", "Stand in a line from youngest to oldest without speaking or showing phones.", "Get everyone's drink finished and glasses lined up on the bar in a perfect row.", "Have the whole group sing one line of a song together and keep going until someone outside joins in.", "Each person says one true fact about the person on their left. Nobody can be wrong."];
-  var PT_POT = ["A free shot each for the winning side", "The final round paid for by the losing side", "The losing side carries the winners' coats for the next pub", "The winners choose the drink at the next pub", "The losers each buy the winners a bag of crisps", "A free pint from the losing side", "The winners pick a forfeit for the losers to perform", "One round skipped by the winning side"];
+  var PT_POT = ["Bragging rights for the winning side", "The final round paid for by the losing side", "The losing side carries the winners' coats for the next pub", "The winners choose the drink at the next pub", "The losers each buy the winners a bag of crisps", "A free drink of the winners' choice from the losing side (soft drinks count)", "The winners pick a forfeit for the losers to perform", "One round skipped by the winning side"];
   var PTSHOW = {};
   function ptRole(n) { return state.pt.roles[n] === "T" ? "T" : "F"; }
   function ptHasRoles() { var t = 0; state.players.forEach(function (p) { if (state.pt.roles[p.name] === "T") t++; }); return t > 0; }
