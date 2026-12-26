@@ -1,9 +1,10 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5B3CC4"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="Plan a pub crawl and play drinking games with your group. 18+. Drink responsibly."><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Pub Pass</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Alfa Slab One";font-style:normal;font-weight:400;font-display:swap;src:url(alfa-slab-one.woff) format("woff")}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:300 900;font-display:swap;src:url(figtree.woff) format("woff")}
+</style>
 <style>
 /* Layout: one narrow column, phone-first. A ticket-style header, setup cards, then the route as a trail of pub boxes. */
 /* Palette: pub-sign colours on a cool paper ground (night navy in dark). Display: Alfa Slab One. Body: Figtree. */
@@ -3521,6 +3522,13 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   }
   /* Ask Claude for the pubs in one place. */
   async function osmFetchArea(place, max) {
+    var CK = "pubpass-osm-v1:" + String(place).trim().toLowerCase() + "|" + max;
+    try { var hit = JSON.parse(localStorage.getItem(CK)); if (hit && hit.v && Date.now() - hit.t < 7 * 864e5) return hit.v; } catch (e) {}
+    var out = await osmFetchAreaLive(place, max);
+    try { if (out && out.list && out.list.length) localStorage.setItem(CK, JSON.stringify({ t: Date.now(), v: out })); } catch (e) {}
+    return out;
+  }
+  async function osmFetchAreaLive(place, max) {
     async function geo(cc) {
       var u = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(place) + (cc ? "&countrycodes=" + cc : "");
       var r = await fetch(u, { headers: { "Accept": "application/json" } });
@@ -3532,9 +3540,17 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     if (!g || !g.length) throw new Error("Could not find that place. Try a bigger town or a postcode.");
     var c = { lat: parseFloat(g[0].lat), lng: parseFloat(g[0].lon) };
     var q = '[out:json][timeout:20];nwr["amenity"="pub"]["name"](around:1500,' + c.lat + "," + c.lng + ");out center 120;";
-    var r2 = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
-    if (!r2.ok) throw new Error("Pub search is busy. Try again in a minute.");
-    var j = await r2.json(), seen = {}, list = [];
+    var j = null, ENDS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+    for (var ei = 0; ei < ENDS.length && !j; ei++) {
+      try {
+        var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 25000);
+        var r2 = await fetch(ENDS[ei], { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ac.signal });
+        clearTimeout(tm);
+        if (r2.ok) j = await r2.json();
+      } catch (e) { /* try the next server */ }
+    }
+    if (!j) throw new Error("Pub search is busy. Try again in a minute.");
+    var seen = {}, list = [];
     (j.elements || []).forEach(function (e) {
       var lat = e.lat != null ? e.lat : e.center && e.center.lat, lng = e.lon != null ? e.lon : e.center && e.center.lon, nm = e.tags && e.tags.name;
       if (typeof lat !== "number" || typeof lng !== "number" || !nm) return;
