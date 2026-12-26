@@ -819,7 +819,7 @@ body:not(.ingame) .games .shotbtn .sb-s, .gpitem .sb-s { display: -webkit-box; -
 body:not(.ingame) .games section { margin-bottom: 6px; }
 body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 44px; flex: none; }
 #wlHost, #wlJoin, .stitchbtn { display: none !important; }
-#crkBtn, #crkPanel, #bcBtn, #bcPanel, .pkstake, .pkkit, #pkKit { display: none !important; }
+.pkstake, .pkkit, #pkKit { display: none !important; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1023,13 +1023,13 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       <details class="rules" open>
         <summary>How it works</summary>
         <ol>
-          <li>Every drink you drink scores runs. A pint is 30, a shot is 10 and a soft drink is 1.</li>
-          <li>Every trip to the loo costs you a wicket. Two or three wickets if it is a longer visit. Sweat does not count.</li>
+          <li>Every pub challenge you complete scores runs, from 10 for a quick one to 30 for winning a game of pool. Drinks never score.</li>
+          <li>Every forfeit costs you a wicket: one for a small slip, such as checking your phone at the table, two or three for a bigger one.</li>
           <li>Ten wickets and you are out.</li>
-          <li>Add each drink and wicket on the scoreboard as you go. Most runs wins.</li>
+          <li>Add each challenge and wicket on the scoreboard as you go. Most runs wins.</li>
         </ol>
       </details>
-      <div class="label">Runs per drink</div>
+      <div class="label">Runs per challenge</div>
       <ul class="runs" id="crkRuns"></ul>
     </div>
   </section>
@@ -1306,11 +1306,11 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       <details class="rules" open>
         <summary>How it works</summary>
         <ol>
-          <li>At every pub the app picks a random drink. Everyone gets one, and each player gets their own colour go-kart.</li>
+          <li>At every pub the app picks a quick challenge, and each player gets their own colour go-kart.</li>
           <li>The host taps Start race. Wait for the lights: 3, 2, 1, GO!</li>
-          <li>Finish your drink as fast as you can, then hit your kart. It zooms to the finish and shows your place: 1st, 2nd, 3rd and so on.</li>
-          <li>Hit your kart before GO, and it's a false start: automatic shot forfeit.</li>
-          <li>Hit your kart when your drink isn't empty? Anyone can call "Challenge". That's an automatic shot forfeit too.</li>
+          <li>Finish the challenge as fast as you can, then hit your kart. It zooms to the finish and shows your place: 1st, 2nd, 3rd and so on.</li>
+          <li>Hit your kart before GO, and it's a false start: automatic forfeit (a sip, a soft drink or a dare).</li>
+          <li>Hit your kart before you have finished? Anyone can call "Challenge". That's an automatic forfeit too.</li>
           <li>Points: 10 for 1st, 7 for 2nd, 5 for 3rd, 4, 3, 2, then 1. Forfeits score nothing.</li>
         </ol>
       </details>
@@ -1715,9 +1715,10 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     return '<svg class="skyline" viewBox="0 0 480 70" preserveAspectRatio="none" aria-hidden="true">' + s + "</svg>";
   }
   var CRICKET_DRINKS = [
-    { n: "Pint", r: 30 }, { n: "Half-pint", r: 15 }, { n: "330ml bottle", r: 20 }, { n: "275ml bottle", r: 15 },
-    { n: "Glass of wine", r: 15 }, { n: "Shot and mixer", r: 15 }, { n: "Glass of Champagne", r: 10 },
-    { n: "Shot", r: 10 }, { n: "Any soft drink", r: 1 }
+    { n: "Win a game of pool", r: 30 }, { n: "Win a game of darts", r: 20 }, { n: "Win a game of dominoes or cards", r: 20 },
+    { n: "Get a coaster signed by the bartender", r: 15 }, { n: "Answer a pub quiz question right", r: 15 },
+    { n: "Photograph the pub sign with the whole group", r: 15 }, { n: "Beer-mat flip, caught", r: 10 },
+    { n: "Spot a pub dog", r: 10 }, { n: "Learn a fact from a stranger", r: 10 }
   ];
   var MAX_WICKETS = 10;
   function runWord(n) { return n + (n === 1 ? " run" : " runs"); }
@@ -1875,7 +1876,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       if (pix % 2 === 1 && !prr.ban) return "Hold the banishment vote first.";
       return "";
     }
-    if (state.bcOn) { if (state.players.length < 2) return "Add at least two players first."; var bcr = state.bc.res[pi]; if (!bcr) return "Pick the drink and run the race first."; if (!bcAllDone(bcr)) return "Everyone must finish, or take the shot forfeit, first."; return ""; }
+    if (state.bcOn) { if (state.players.length < 2) return "Add at least two players first."; var bcr = state.bc.res[pi]; if (!bcr) return "Pick the challenge and run the race first."; if (!bcAllDone(bcr)) return "Everyone must finish, or take the forfeit, first."; return ""; }
     if (state.rlOn) { if (state.players.length < 2) return "Add at least two players first."; if (!state.rl.res[pi]) return "Start the relay first."; if (!state.rl.res[pi].h) return "Reveal who is holding the object first."; return ""; }
     if (state.smOn) { if (state.players.length < 2) return "Add at least two players first."; if (!state.sm.res[pi]) return "Hand out the missions first."; return ""; }
     if (state.pkOn) { if (state.players.length < 2) return "Add at least two players first."; if (!state.pk.res[pi]) return "Deal the cards first."; return ""; }
@@ -2808,7 +2809,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var b = $("crkBtn");
     b.setAttribute("aria-pressed", on ? "true" : "false");
     b.classList.toggle("on", on);
-    $("crkSub").textContent = on ? "On. Score every drink, lose a wicket per loo trip." : "Runs for every drink, wickets for loo trips";
+    $("crkSub").textContent = on ? "On. Score pub challenges, lose a wicket per forfeit." : "Runs for pub challenges, wickets for forfeits";
     $("crkPanel").hidden = !on;
     $("crkBoard").hidden = !on;
     if (!on) return;
@@ -2824,9 +2825,9 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       return '<li class="crow' + (out ? " out" : "") + '"><div class="chead"><span class="cname">' + esc(pl.name) +
         (best > 0 && st.runs === best ? ' <span class="tag">Top score</span>' : "") + '</span>' +
         '<span class="cruns">' + st.runs + ' <small>runs</small></span><span class="cwk">' + (out ? "Out" : st.wkts + "/" + MAX_WICKETS + " wickets") + '</span></div>' +
-        '<div class="cadd"><select data-cs="' + pl.id + '" aria-label="Drink for ' + esc(pl.name) + '">' + opts.replace('value="' + di + '"', 'value="' + di + '" selected') + '</select>' +
+        '<div class="cadd"><select data-cs="' + pl.id + '" aria-label="Challenge for ' + esc(pl.name) + '">' + opts.replace('value="' + di + '"', 'value="' + di + '" selected') + '</select>' +
         '<button type="button" class="btn" data-cadd="' + pl.id + '"' + (out ? " disabled" : "") + '>Add</button></div>' +
-        '<div class="cw3"><button type="button" class="btn ghost sm wk" data-cw="' + pl.id + ':1"' + (out ? " disabled" : "") + '>Loo trip: 1 wicket</button>' +
+        '<div class="cw3"><button type="button" class="btn ghost sm wk" data-cw="' + pl.id + ':1"' + (out ? " disabled" : "") + '>Forfeit: 1 wicket</button>' +
         '<button type="button" class="btn ghost sm wk" data-cw="' + pl.id + ':2"' + (out ? " disabled" : "") + '>2 wickets</button>' +
         '<button type="button" class="btn ghost sm wk" data-cw="' + pl.id + ':3"' + (out ? " disabled" : "") + '>3 wickets</button>' +
         (last ? '<button type="button" class="btn ghost sm" data-cundo="' + pl.id + '">Undo last</button>' : "") + '</div>' +
@@ -3121,7 +3122,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var effTotal = 0;
     for (var q = 1; q < eff.length; q++) effTotal += legMins(eff[q - 1], pubs[eff[q - 1]], pubs[eff[q]]);
     var drinkTotal = eff.reduce(function (sum, pi) { return sum + drinksAt(pi); }, 0);
-    $("dtotal").textContent = state.fixed ? "fixed: one drink at every pub" : state.ptOn ? "Pub Traitors is on: trust no one" : state.bcOn ? "Beerio Cart is on: a drinking race at every pub" : state.rlOn ? "Pub Relay Race is on: one object to pass at every pub" : state.smOn ? "Secret Mission is on: a secret mission for every player at every pub" : state.pkOn ? "Pub Poker is on: one card per player at every pub" : state.rrOn ? "Round Roulette is on: one spin per pub" : state.hrOn ? "Pub Horse Racing is on: one race per pub" : state.arOn ? "Pub Archery is on: each pub has a target" : state.rgOn ? "Pub Rugby is on: one try attempt per team at each pub" : state.f1On ? "Pub Formula 1 is on: every pub is a lap" : state.snkOn ? "Pub Snooker is on: one turn per pub" : state.tenOn ? "Pub Tennis is on: every pub is one game" : state.hoopOn ? "Pub Basketball is on: one shot per pub" : state.bowlOn ? "Pub Bowling is on: ten pubs, one drink or challenge each" : state.cricketOn ? "Pub Cricket is on, so drinks are counted on the scoreboard" : state.golfOn ? "Pub Golf is on, so each hole sets its own drink" : "per pub to start with, " + drinkTotal + " in total";
+    $("dtotal").textContent = state.fixed ? "fixed: one drink at every pub" : state.ptOn ? "Pub Traitors is on: trust no one" : state.bcOn ? "Beerio Cart is on: a go-kart race at every pub" : state.rlOn ? "Pub Relay Race is on: one object to pass at every pub" : state.smOn ? "Secret Mission is on: a secret mission for every player at every pub" : state.pkOn ? "Pub Poker is on: one card per player at every pub" : state.rrOn ? "Round Roulette is on: one spin per pub" : state.hrOn ? "Pub Horse Racing is on: one race per pub" : state.arOn ? "Pub Archery is on: each pub has a target" : state.rgOn ? "Pub Rugby is on: one try attempt per team at each pub" : state.f1On ? "Pub Formula 1 is on: every pub is a lap" : state.snkOn ? "Pub Snooker is on: one turn per pub" : state.tenOn ? "Pub Tennis is on: every pub is one game" : state.hoopOn ? "Pub Basketball is on: one shot per pub" : state.bowlOn ? "Pub Bowling is on: ten pubs, one drink or challenge each" : state.cricketOn ? "Pub Cricket is on, so drinks are counted on the scoreboard" : state.golfOn ? "Pub Golf is on, so each hole sets its own drink" : "per pub to start with, " + drinkTotal + " in total";
     renderGolf(eff);
     renderBowl(eff);
     renderHoop(eff);
@@ -3157,7 +3158,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       if (isShot) btns += '<button type="button" class="wheelbtn" data-wheel="1">Open the wheel</button>';
       if (!d && !state.fixed && !state.bowlOn) btns += '<button type="button" class="skipbtn" data-skip="' + pi + '">' + (sk ? "Undo skip" : "Skip pub") + '</button>';
       if (!sk) btns += '<button type="button" class="fin" data-toggle="' + pi + '">' + (d ? "Done, tap to undo" : "Pub completed") + '</button>';
-      html += '<li id="stop-' + pi + '" class="stop' + (k === 0 ? " first" : "") + (d ? " done" : "") + (sk ? " skip" : "") + (isShot ? " shot" : "") + '" style="--sc:' + STOP_COLS[k % 6][0] + ';--scfg:' + STOP_COLS[k % 6][1] + '">' + (!d && !sk && (state.golfOn || state.bowlOn || state.hoopOn || state.tenOn || state.f1On || state.rgOn || state.arOn || state.hrOn || state.rrOn || state.pkOn || state.smOn || state.rlOn || state.bcOn || state.ptOn) ? '<button type="button" class="chgbtn" data-chg="' + pi + '" aria-label="Change drink at ' + esc(p.name) + '"><svg viewBox="0 0 60 100" aria-hidden="true"><use href="#pint"/></svg><span>Change drink</span></button>' : '<svg class="stopart" viewBox="0 0 60 100" aria-hidden="true"><use href="#pint"/></svg>') +
+      html += '<li id="stop-' + pi + '" class="stop' + (k === 0 ? " first" : "") + (d ? " done" : "") + (sk ? " skip" : "") + (isShot ? " shot" : "") + '" style="--sc:' + STOP_COLS[k % 6][0] + ';--scfg:' + STOP_COLS[k % 6][1] + '">' + (!d && !sk && (state.golfOn || state.bowlOn || state.hoopOn || state.tenOn || state.f1On || state.rgOn || state.arOn || state.hrOn || state.rrOn || state.pkOn || state.smOn || state.rlOn || state.bcOn || state.ptOn) ? '<button type="button" class="chgbtn" data-chg="' + pi + '" aria-label="Change the challenge at ' + esc(p.name) + '"><svg viewBox="0 0 60 100" aria-hidden="true"><use href="#pint"/></svg><span>Change</span></button>' : '<svg class="stopart" viewBox="0 0 60 100" aria-hidden="true"><use href="#pint"/></svg>') +
         (isShot ? '<span class="tag">Shot Stop</span>' : '') +
         (k === 0 ? '<span class="start">Start here</span>' : '') +
         numHtml +
@@ -4209,7 +4210,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   $("rlBtn").addEventListener("click", function () { setGame("rl"); });
   /* ================= Beerio Cart ================= */
   var BC_COL = [["Red","#E53935","#B71C1C"],["Blue","#1E88E5","#0D47A1"],["Green","#43A047","#1B5E20"],["Yellow","#FDD835","#F9A825"],["Purple","#8E24AA","#4A148C"],["Orange","#FB8C00","#E65100"],["Pink","#EC407A","#AD1457"],["Teal","#00ACC1","#006064"]];
-  var BC_DRINKS = [["🍺","a pint of lager"],["🍺","a pint of bitter"],["🍏","a pint of cider"],["🍺","a bottle of beer"],["🥫","a can of beer"],["🍷","a glass of wine"],["🍸","a gin and tonic"],["🥃","a vodka and soda"],["🍹","a rum and coke"],["🍻","a half of stout"],["🍎","a half of cider"],["🥂","a spritz"],["🍋","a shandy"],["🍺","a pint of the cheapest on tap"],["🥤","a soft drink (designated drivers, this one's yours)"]];
+  var BC_DRINKS = [["📝","write your name on a beer mat with your other hand"],["🌀","spin a beer mat on the table and let it settle"],["🧠","name five countries that start with S"],["🪙","flip a coin and catch it on the back of your hand"],["🤝","shake hands with everyone in the group"],["🔤","spell Pub Pass backwards out loud"],["🧱","stack five coasters"],["🎶","hum a song for the group to guess"],["🍟","finish a snack or a glass of water"],["📸","strike a team pose for a photo"]];
   var BC_PTS = [10, 7, 5, 4, 3, 2];
   function bcKartSvg(i) { var c = BC_COL[i % 8]; return '<svg class="bcsvg" viewBox="0 0 84 46" aria-hidden="true"><ellipse cx="42" cy="43" rx="36" ry="3" fill="#000" opacity=".25"/><rect x="4" y="8" width="16" height="5" rx="2" fill="C2"/><rect x="10" y="12" width="3" height="8" fill="#333"/><path d="M8 30 L14 18 H46 L62 24 H74 L80 32 Q80 37 75 37 H13 Q8 37 8 30Z" fill="C1" stroke="C2" stroke-width="2" stroke-linejoin="round"/><path d="M20 26h30" stroke="#fff" stroke-width="3" opacity=".7"/><circle cx="34" cy="13" r="8.500" fill="C1" stroke="C2" stroke-width="2"/><path d="M30 11h11a3 3 0 0 1 0 6H30z" fill="#1b1b28"/><path d="M32 12h6" stroke="#fff" stroke-width="1.200" opacity=".6"/><path d="M52 20l6-5" stroke="#333" stroke-width="2.500" stroke-linecap="round"/><circle cx="20" cy="36" r="9" fill="#1f1f26"/><circle cx="20" cy="36" r="4" fill="#9aa0aa"/><circle cx="64" cy="37" r="7.500" fill="#1f1f26"/><circle cx="64" cy="37" r="3.200" fill="#9aa0aa"/></svg>'.replace(/C1/g, c[1]).replace(/C2/g, c[2]); }
   function bcFmt(ms) { return (ms / 1000).toFixed(1) + "s"; }
@@ -4232,12 +4233,12 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       if (state.players.length < 2) out += '<p class="rrnote">Add at least two names in Who\'s coming first.</p>';
       else if (pi !== active) out += '<p class="rrnote">The drink is picked when you reach this pub.</p>';
       else if (pkWait()) out += '<p class="rrnote">Waiting for the host to pick the drink…</p>';
-      else out += '<button type="button" class="btn rrspin" data-bcdeal="' + pi + '">Pick the drink</button>';
+      else out += '<button type="button" class="btn rrspin" data-bcdeal="' + pi + '">Pick the challenge</button>';
       return out + "</div>";
     }
     var dr = BC_DRINKS[r.d], over = !!state.done[pi], wait = pkWait(), all = bcAllDone(r);
-    out += '<div class="bcdrink"><span>' + dr[0] + "</span>Everyone drinks " + esc(dr[1]) + "</div>";
-    if (!r.go && !wait && !over) out += '<div class="btnrow"><button type="button" class="btn ghost" data-bcswap="' + pi + '">Different drink</button><button type="button" class="btn rrspin" data-bcgo="' + pi + '">Start race</button></div>';
+    out += '<div class="bcdrink"><span>' + dr[0] + "</span>Everyone: " + esc(dr[1]) + "</div>";
+    if (!r.go && !wait && !over) out += '<div class="btnrow"><button type="button" class="btn ghost" data-bcswap="' + pi + '">Different challenge</button><button type="button" class="btn rrspin" data-bcgo="' + pi + '">Start race</button></div>';
     else if (!r.go) out += '<p class="rrnote">Waiting for the host to start the race…</p>';
     if (r.go) out += '<div class="bcclock" data-go="' + r.go + '"' + (all ? ' data-stop="1"' : "") + ' aria-live="off">…</div>';
     var order = bcOrder(r), now = Date.now();
@@ -4248,7 +4249,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       var dis = !r.go || wait || over || bcDone(r, n);
       out += '<div class="bclane"><div class="bctrack"><button type="button" class="' + cls + '" data-bck="' + esc(n) + '" data-bcpi="' + pi + '"' + (dis ? " disabled" : "") + ' aria-label="' + esc(n) + ", " + BC_COL[i % 8][0] + ' kart. Hit when your drink is finished.">' + bcKartSvg(i) + "</button>" +
         (ff ? '<span class="bcpos bad">SHOT!</span>' : f != null ? '<span class="bcpos p' + pos + '">' + bcOrd(pos) + "</span>" : "") + '</div><div class="bcinfo"><span><b>' + esc(n) + "</b> · " +
-        (ff ? "💥 shot forfeit (" + (ff === "early" ? "false start" : ff === "late" ? "drink wasn't finished" : "didn't finish") + ")" : f != null ? bcFmt(f) : !r.go ? "ready" : "drinking…") + "</span>" +
+        (ff ? "💥 forfeit (" + (ff === "early" ? "false start" : ff === "late" ? "challenge wasn't finished" : "didn't finish") + ")" : f != null ? bcFmt(f) : !r.go ? "ready" : "racing…") + "</span>" +
         (!over && !wait && f != null && !ff ? '<button type="button" data-bcch="' + esc(n) + '" data-bcpi="' + pi + '">Challenge</button>' : "") +
         (!over && !wait && ff ? '<button type="button" data-bcun="' + esc(n) + '" data-bcpi="' + pi + '">Undo</button>' : "") + "</div></div>";
     });
@@ -4288,7 +4289,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   function renderBc(eff) {
     var on = state.bcOn, b = $("bcBtn");
     b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", on);
-    $("bcSub").textContent = on ? "On. Race to finish the drink. Hit your kart!" : "A go-kart drinking race at every pub";
+    $("bcSub").textContent = on ? "On. Race to finish the challenge. Hit your kart!" : "A go-kart race at every pub";
     $("bcPanel").hidden = !on;
   }
   function renderBcResults(eff) {
@@ -4302,10 +4303,10 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var top = rows.filter(function (r) { return r.t === rows[0].t; });
     var names = top.map(function (r) { return r.n; }).join(", ").replace(/, ([^,]*)$/, " and $1");
     $("bcwin").textContent = names + (top.length > 1 ? " share the trophy" : " wins the grand prix") + " with " + rows[0].t + " points. 🏆";
-    var h = "<thead><tr><th>#</th><th>Player</th><th>Points</th><th>Wins</th><th>Shot forfeits</th></tr></thead><tbody>";
+    var h = "<thead><tr><th>#</th><th>Player</th><th>Points</th><th>Wins</th><th>Forfeits</th></tr></thead><tbody>";
     rows.forEach(function (r, i) { h += "<tr><td>" + (i + 1) + "</td><td><b>" + esc(r.n) + "</b></td><td>" + r.t + "</td><td>" + r.w + "</td><td>" + r.s + "</td></tr>"; });
     $("bctbl").innerHTML = h + "</tbody>";
-    $("bcWa").href = waLink("Pub Pass: Beerio Cart grand prix\n" + $("bcwin").textContent + "\n\n" + rows.map(function (r, i) { return (i + 1) + ". " + r.n + ": " + r.t + " pts, " + r.w + " wins, " + r.s + " shot forfeits"; }).join("\n"));
+    $("bcWa").href = waLink("Pub Pass: Beerio Cart grand prix\n" + $("bcwin").textContent + "\n\n" + rows.map(function (r, i) { return (i + 1) + ". " + r.n + ": " + r.t + " pts, " + r.w + " wins, " + r.s + " forfeits"; }).join("\n"));
   }
   $("bcBtn").addEventListener("click", function () { setGame("bc"); });
   /* ================= Pub Traitors ================= */
