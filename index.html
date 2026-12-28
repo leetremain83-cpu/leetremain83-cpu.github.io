@@ -229,6 +229,11 @@ a.maplink { color: var(--accent); font-weight: 600; width: fit-content; }
 .bn { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-weight: 800; cursor: pointer; padding: 0; }
 .bn.wide { width: 46px; border-radius: 19px; }
 .bn.on { background: var(--c-purple); color: #fff; border-color: var(--c-purple); }
+.bdrk { display: flex; gap: 6px; }
+.bdb { flex: 1; min-height: 52px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px; }
+.bdb b { font-size: 1rem; font-weight: 800; }
+.bdb span { font-size: 0.72rem; font-weight: 600; opacity: .8; }
+.bdb.on { background: var(--c-purple); color: #fff; border-color: var(--c-purple); }
 .bn:active { transform: scale(.94); }
 .bn:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 .bstat { font-size: 0.86rem; font-weight: 600; margin-top: 4px; }
@@ -1107,8 +1112,9 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       <details class="rules" open>
         <summary>How it works</summary>
         <ol>
-          <li><b>Ten pubs, ten frames.</b> Each pub is one frame with a challenge made of 10 pins: either a drink split into tenths, or 10 small tabletop tries. The app spells out exactly what the pins are at every pub.</li>
-          <li><b>Two bowls per frame.</b> Bowl 1: go for all 10. Bowl 2: go only for the pins still standing. After each bowl, tap how many went down. A pin picture shows what is left standing.</li>
+          <li><b>Ten pubs, ten frames.</b> Each pub is one frame with a challenge: either a drink, or 10 small tabletop tries that are your 10 pins. The app spells out exactly what to do at every pub.</li>
+          <li><b>Drink frames (no pins).</b> Finish the drink within the time shown: in the first go is a <b>strike</b>, in a second go is a <b>spare</b>, not finished is a <b>miss</b> and scores 0. Just tap the result.</li>
+          <li><b>Tabletop frames: two bowls.</b> Bowl 1: go for all 10. Bowl 2: go only for the pins still standing. After each bowl, tap how many went down. A pin picture shows what is left standing.</li>
           <li><b>Strike</b> = all 10 down in bowl 1. <b>Spare</b> = all 10 down by bowl 2. <b>Open</b> = some left standing.</li>
           <li><b>Scoring.</b> Open: just the pins you knocked down. Spare: 10 plus the pins from your next bowl. Strike: 10 plus the pins from your next two bowls. Example: a strike, then 7 and 2 in the next frame, scores 10 + 9 = 19 for the strike frame.</li>
           <li><b>Last pub:</b> a strike earns two bonus bowls and a spare earns one. The last pub is always a tabletop challenge, so a bonus bowl never means another drink.</li>
@@ -2144,22 +2150,21 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   }
 
   /* ---- Pub Bowling: ten pubs, ten frames ---- */
-  var BOWL_SCORE = "Strike (all 10 down in bowl 1): 10 + your next 2 bowls. Spare (all 10 down by bowl 2): 10 + your next bowl. Open (some left standing): just the pins you knocked down.";
+  var BOWL_SCORE = "Strike (all 10 down in bowl 1): 10 + your next 2 bowls. Spare (all 10 down by bowl 2): 10 + your next bowl. Open (some left standing): just the pins you knocked down. Drink frames have no pins: finishing in the first go is a strike (10 + your next 2 bowls), in the second go a spare (10 + your next bowl), not finished is a miss (0).";
+  /* Drink frames have no pins. How fast you finish the drink decides the frame: all in the first go is a strike, all by the second go is a spare, not finished is a miss. */
   function bowlDrink(name, glass, secs) {
     return { n: name, k: "drink",
-      rack: "The full " + glass + " is your 10 pins. Every tenth you drink knocks one pin down.",
-      b1: "Drink for " + secs + " seconds, at your own pace. Pins down = tenths you finished.",
-      b2: "Another " + secs + " seconds to finish what is left.",
-      left: "Pins left = tenths still in the glass." };
+      strike: "Finish the whole " + glass + " within " + secs + " seconds, in one go.",
+      spare: "Not finished? Take a second go of " + secs + " more seconds and empty it.",
+      miss: "Still not empty after both goes? That is a miss: the frame scores 0." };
   }
   var BOWL_POOL = [
     bowlDrink("Pint of lager", "pint", 30), bowlDrink("Pint of cider", "pint", 30), bowlDrink("Pint of Guinness", "pint", 40),
     bowlDrink("Glass of wine", "glass", 30), bowlDrink("Rum and coke", "glass", 25), bowlDrink("Half of bitter", "half pint", 20),
     { n: "Shot and mixer", k: "drink",
-      rack: "The shot is 5 pins and the mixer is the other 5. Every fifth of the mixer knocks one pin down.",
-      b1: "Down the shot in one go for 5 pins, then drink the mixer for 20 seconds. Pins down = shot (5) + fifths of the mixer finished.",
-      b2: "Another 20 seconds on the mixer.",
-      left: "Pins left = fifths of the mixer still in the glass, plus 5 if the shot was not downed." },
+      strike: "Down the shot, then finish the mixer, all within 40 seconds.",
+      spare: "Not finished? Take a second go of 20 more seconds and finish the mixer.",
+      miss: "Still something left after both goes? That is a miss: the frame scores 0." },
     { n: "Flip 10 beer mats", k: "items",
       rack: "10 beer mats, flipped one at a time.",
       b1: "Slide a mat half over the table edge, flip it up with one hand and catch it. Caught = a pin down. Do all 10.",
@@ -2301,6 +2306,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   }
   function bowlSet(pi, id, key, v) {
     var b = state.bowl[pi] = state.bowl[pi] || {}, r = b[id] = b[id] || {}, was = bowlType(r);
+    if (key === "dr") { r.p1 = v === 2 ? 10 : 0; if (v === 2) delete r.p2; else r.p2 = v === 1 ? 10 : 0; delete r.b1; delete r.b2; return; }
     v = Math.max(0, Math.min(10, v));
     r[key] = v;
     if (key === "p1") { if (v === 10) delete r.p2; else if (isNum(r.p2) && r.p2 > 10 - v) r.p2 = 10 - v; }
@@ -2312,7 +2318,12 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     if (!state.players.length) return '<span class="gnote">Add who\'s coming to score this frame.</span>';
     if (!done && pi !== active) return '<span class="gnote">Scoring opens once the frame before is locked in.</span>';
     if (!done) {
-      out += '<div class="bhow"><div class="bhow-t">How this frame works</div><ul>' +
+      if (it.k === "drink") out += '<div class="bhow"><div class="bhow-t">How this frame works: a drinking frame, no pins</div><ul>' +
+        '<li><b>Strike (10):</b> ' + esc(it.strike) + '</li>' +
+        '<li><b>Spare (10):</b> ' + esc(it.spare) + '</li>' +
+        '<li><b>Miss (0):</b> ' + esc(it.miss) + '</li></ul>' +
+        '<p class="bsc"><b>Scoring:</b> a strike is 10 plus your next 2 bowls, a spare is 10 plus your next bowl, a miss is 0.</p></div>';
+      else out += '<div class="bhow"><div class="bhow-t">How this frame works</div><ul>' +
         '<li><b>The 10 pins:</b> ' + esc(it.rack) + '</li>' +
         '<li><b>Bowl 1:</b> ' + esc(it.b1) + '</li>' +
         '<li><b>Bowl 2:</b> ' + esc(it.b2) + '</li>' +
@@ -2324,8 +2335,16 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       var r = bowlRes(pi, pl) || {}, c = bowlCard(pl, eff)[k], t = bowlType(r);
       var pts = !c ? "" : c.sc == null ? "waiting on bonus bowls" : "+" + c.sc + " (total " + c.total + ")";
       if (done) {
-        var lab = !c ? "–" : (t === "X" ? "Strike" : t === "S" ? "Spare" : "Open") + ", " + c.note;
+        var lab = !c ? "–" : it.k === "drink" ? (t === "X" ? "Strike: drink finished in the first go" : t === "S" ? "Spare: drink finished in the second go" : "Miss: drink not finished, scores 0") : (t === "X" ? "Strike" : t === "S" ? "Spare" : "Open") + ", " + c.note;
         out += '<div class="bgrow"><div class="bgname"><span>' + esc(pl.name) + '</span><span class="bgpts">' + pts + '</span></div><div class="gnote">' + lab + '</div></div>';
+        return;
+      }
+      if (it.k === "drink") {
+        var dv = t === "X" ? 2 : t === "S" && r.p1 === 0 ? 1 : t === "O" && r.p1 === 0 && r.p2 === 0 ? 0 : null;
+        var dopt = [[2, "Strike", "finished in go 1"], [1, "Spare", "finished in go 2"], [0, "Miss", "not finished"]];
+        out += '<div class="bgrow"><div class="bgname"><span>' + esc(pl.name) + '</span><span class="bgpts">' + pts + '</span></div><div class="bdrk" role="group" aria-label="Drink result, ' + esc(pl.name) + '">' +
+          dopt.map(function (o) { return '<button type="button" class="bdb' + (dv === o[0] ? " on" : "") + '" data-bn="' + pi + ':' + pl.id + ':dr:' + o[0] + '" aria-pressed="' + (dv === o[0]) + '"><b>' + o[1] + '</b><span>' + o[2] + '</span></button>'; }).join("") +
+          '</div></div>';
         return;
       }
       var down = isNum(r.p1) ? r.p1 + (t === "X" ? 0 : isNum(r.p2) ? r.p2 : 0) : 0, status;
