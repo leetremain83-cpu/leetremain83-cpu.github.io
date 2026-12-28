@@ -858,7 +858,17 @@ section.who .whopanel { border: 0; border-radius: 0; background: transparent; }
 .tkp { font-size: 0.74rem; color: var(--muted); align-self: start; }
 .tkhead { padding: 10px 12px 0; font-weight: 800; font-size: 0.95rem; border-top: 1.5px solid var(--line); background: var(--card); }
 .tokrows { list-style: none; margin: 0; padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 8px; background: var(--card); }
-.tkrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tkrow { display: flex; align-items: center; gap: 10px; }
+.tkrow .tkchip { width: 124px; flex: none; }
+.tkdots { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
+.tkdot { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 800; border: 1.5px solid var(--line); color: var(--muted); background: var(--bg); }
+.tkdot.y { background: #17884F; border-color: #17884F; color: #fff; }
+.tkdot.n { background: #D63C3C; border-color: #D63C3C; color: #fff; }
+.tkdot.now { border-color: #E8A317; border-width: 2.5px; color: var(--fg); }
+.cirt { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.cirt-h { font-weight: 800; font-size: 0.92rem; }
+.cirt .tkdr { width: 100%; }
+.cirt .tkdl { flex: 1; text-align: left; }
 .tkdr { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px 4px 6px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer; flex: none; }
 .tkbox { width: 32px; height: 32px; border-radius: 8px; border: 2px solid var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 900; color: #fff; background: #fff; }
 .tkdr.on { border-color: #17884F; background: #E6F6EC; }
@@ -1831,22 +1841,14 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var sub = a.note + (nxt ? " · next leg " + (state.legTube[order[sel]] ? "about " + (CIRCLE_TUBE[order[sel]] + TUBE_EXTRA) + " min by Underground" : walkMin(a, nxt) + " min on foot") : " · last stop, then back to Paddington");
     var strip = "";
     if (np) {
-      var apI = active >= 0 ? order[active] : -1, cd = apI >= 0 ? (state.cdr[apI] || {}) : {};
-      strip = '<div class="tkhead">' + (apI >= 0 ? 'Who is having a drink at stop ' + (active + 1) + ', ' + esc(pubs[apI].name) + '?' : 'Everyone is back at Paddington') + '</div><ul class="tokrows" aria-label="Players and their drinks">' + state.players.map(function (pl) {
-        var k = tokPiece(pl), on = !!cd[pl.id];
-        return '<li class="tkrow"><button type="button" class="tkchip" data-tk="' + pl.id + '" aria-label="' + esc(pl.name) + ' is the ' + TOK_NAMES[k] + '. Tap to change piece."><img src="' + tokUrl(k) + '" alt="" width="44" height="44"><span class="tkn">' + esc(pl.name) + '</span><span class="tkp">' + TOK_NAMES[k] + '</span></button>' +
-          (apI >= 0 ? '<button type="button" class="tkdr' + (on ? " on" : "") + '" role="checkbox" aria-checked="' + on + '" data-cdr="' + apI + ':' + pl.id + '" aria-label="' + esc(pl.name) + ' had a drink here"><span class="tkbox">' + (on ? "✓" : "") + '</span><span class="tkdl">' + (on ? "Had a drink" : "No drink yet") + '</span></button>' : '') + '</li>';
+      strip = '<div class="tkhead">Drinks tally: green = had a drink, red = did not</div><ul class="tokrows" aria-label="Players and their drinks">' + state.players.map(function (pl) {
+        var k = tokPiece(pl), dots = "";
+        order.forEach(function (q, i2) {
+          var dn = !!state.done[q], dr = !!(state.cdr[q] || {})[pl.id], cls = dn ? (dr ? "y" : "n") : (i2 === active ? "now" : "");
+          dots += '<span class="tkdot ' + cls + '" aria-label="Stop ' + (i2 + 1) + ': ' + (dn ? (dr ? "had a drink" : "no drink") : "not done yet") + '">' + (i2 + 1) + '</span>';
+        });
+        return '<li class="tkrow"><button type="button" class="tkchip" data-tk="' + pl.id + '" aria-label="' + esc(pl.name) + ' is the ' + TOK_NAMES[k] + '. Tap to change piece."><img src="' + tokUrl(k) + '" alt="" width="44" height="44"><span class="tkn">' + esc(pl.name) + '</span><span class="tkp">' + TOK_NAMES[k] + '</span></button><div class="tkdots">' + dots + '</div></li>';
       }).join("") + '</ul>';
-      var rec = order.filter(function (q) { return state.done[q]; });
-      if (rec.length) {
-        var tot = {};
-        rec.forEach(function (q) { state.players.forEach(function (pl) { if ((state.cdr[q] || {})[pl.id]) tot[pl.id] = (tot[pl.id] || 0) + 1; }); });
-        strip += '<details class="tkrec" open><summary>Drinks record: ' + rec.length + ' pub' + (rec.length === 1 ? "" : "s") + ' done</summary><div class="tktot">' + state.players.map(function (pl) { return '<span><b>' + esc(pl.name) + '</b> ' + (tot[pl.id] || 0) + ' of ' + rec.length + '</span>'; }).join("") + '</div><ol class="tkrl">' +
-          rec.map(function (q) {
-            var i2 = order.indexOf(q);
-            return '<li><div class="tkrp">' + (i2 + 1) + '. ' + esc(pubs[q].name) + '</div><div class="tkrw">' + state.players.map(function (pl) { var d2 = !!(state.cdr[q] || {})[pl.id]; return '<span class="tkpl ' + (d2 ? "y" : "n") + '">' + (d2 ? "✓" : "✗") + ' ' + esc(pl.name) + '</span>'; }).join("") + '</div></li>';
-          }).join("") + '</ol></details>';
-      }
     } else strip = '<p class="tkhint">Add who\'s coming and each player gets a playing piece that moves round the board.</p>';
     return '<svg class="board" viewBox="-12 -12 ' + (W + 24) + ' ' + (W + 24) + '" role="group" aria-label="Circle Line crawl as a board game">' + defs + out + '</svg>' +
       '<div class="bsel"><div class="bsel-t"><strong>' + (sel + 1) + '. ' + esc(a.name) + '</strong><span>' + esc(sub) + '</span></div>' +
@@ -2342,6 +2344,17 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     if (key === "p1") { if (v === 10) delete r.p2; else if (isNum(r.p2) && r.p2 > 10 - v) r.p2 = 10 - v; }
     if (key === "b1" && bowlType(r) === "X" && isNum(r.b2) && r.b2 > (v === 10 ? 10 : 10 - v)) r.b2 = v === 10 ? 10 : 10 - v;
     if (bowlType(r) !== was) { delete r.b1; delete r.b2; }
+  }
+  /* Circle Line: a tick box per player inside each pub as it is opened: did they have a drink here? */
+  function cirBox(pi, active) {
+    var done = !!state.done[pi];
+    if (!state.players.length) return '<span class="gnote">Add who\'s coming to tick off who has a drink here.</span>';
+    if (!done && pi !== active) return '';
+    var cd = state.cdr[pi] || {};
+    return '<div class="cirt"><div class="cirt-h">Who had a drink here?</div>' + state.players.map(function (pl) {
+      var on = !!cd[pl.id], k = tokPiece(pl);
+      return '<button type="button" class="tkdr' + (on ? " on" : "") + '" role="checkbox" aria-checked="' + on + '" data-cdr="' + pi + ':' + pl.id + '"><span class="tkbox">' + (on ? "✓" : "") + '</span><img src="' + tokUrl(k) + '" alt="" width="30" height="30"><span class="tkdl">' + esc(pl.name) + '</span></button>';
+    }).join("") + '</div>' + (done ? '<span class="gnote">Locked in. Tap a box to change it.</span>' : '');
   }
   function bowlBox(pi, active, last, eff) {
     var done = !!state.done[pi], it = bowlItem(pi), k = eff.indexOf(pi), isLast = k === eff.length - 1, out = "";
@@ -3529,7 +3542,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
         (state.hoopOn && !sk ? '<span class="golfline">Court ' + (eff.indexOf(pi) + 1) + ' · one shot each</span>' : '') +
         (state.bowlOn && !sk && state.bowlCh[pi] != null ? '<span class="golfline">Frame ' + (eff.indexOf(pi) + 1) + ' · ' + esc(bowlItem(pi).n) + '</span>' : '') +
         (state.golfOn && !sk && state.golf[pi] != null ? '<span class="golfline">Hole ' + (eff.indexOf(pi) + 1) + ' · Par ' + GOLF_DRINKS[state.golf[pi]].par + ' · ' + esc(GOLF_DRINKS[state.golf[pi]].n) + '</span>' : '') +
-        (state.fixed ? (sk ? '' : '<span class="drinks">1 drink</span>') : state.cricketOn ? '' : state.ptOn
+        (state.fixed ? (sk ? '' : '<span class="drinks">1 drink</span>' + (state.circleOn ? cirBox(pi, activeHole) : '')) : state.cricketOn ? '' : state.ptOn
           ? (sk ? '' : ptBox(pi, activeHole, lastEff, eff) + '<div class="golfmsg" data-golfmsg="' + pi + '" role="alert" hidden></div>')
           : state.bcOn
           ? (sk ? '' : bcBox(pi, activeHole, lastEff, eff) + '<div class="golfmsg" data-golfmsg="' + pi + '" role="alert" hidden></div>')
@@ -3555,6 +3568,8 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
           ? (sk ? '' : tenBox(pi, activeHole, lastEff, eff) + '<div class="golfmsg" data-golfmsg="' + pi + '" role="alert" hidden></div>')
           : state.hoopOn
           ? (sk ? '' : hoopBox(pi, activeHole, lastEff, eff) + '<div class="golfmsg" data-golfmsg="' + pi + '" role="alert" hidden></div>')
+          : state.circleOn
+          ? (sk ? '' : cirBox(pi, activeHole))
           : state.bowlOn
           ? (sk ? '' : bowlBox(pi, activeHole, lastEff, eff) + '<div class="golfmsg" data-golfmsg="' + pi + '" role="alert" hidden></div>')
           : state.golfOn
@@ -3639,7 +3654,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     if (cdb) {
       var cp = cdb.getAttribute("data-cdr").split(":"), cq = +cp[0], cid = +cp[1], cm = state.cdr[cq] = state.cdr[cq] || {};
       if (cm[cid]) delete cm[cid]; else cm[cid] = true;
-      $("map").innerHTML = drawBoard(state.lastEff);
+      render();
       var cnb = document.querySelector('[data-cdr="' + cp[0] + ':' + cp[1] + '"]'); if (cnb) { try { cnb.focus({ preventScroll: true }); } catch (e3) { cnb.focus(); } }
       return;
     }
@@ -5281,6 +5296,14 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var id = $("stAlert").dataset.sid;
     if (id && EV && EVDB && EVCAN) EVDB.doc("events/" + EV.code + "/stitches/" + id).update({ status: "completed", doneAt: Date.now() }).catch(function () {});
     stNextAlert();
+  });
+  $("route").addEventListener("click", function (e) {
+    var cb = e.target.closest("[data-cdr]");
+    if (!cb) return;
+    var cp = cb.getAttribute("data-cdr").split(":"), cq = +cp[0], cid = +cp[1], cm = state.cdr[cq] = state.cdr[cq] || {};
+    if (cm[cid]) delete cm[cid]; else cm[cid] = true;
+    render();
+    var nb2 = document.querySelector('#route [data-cdr="' + cp[0] + ':' + cp[1] + '"]'); if (nb2) { try { nb2.focus({ preventScroll: true }); } catch (e4) { nb2.focus(); } }
   });
   $("route").addEventListener("click", function (e) { var b = e.target.closest("[data-stitch]"); if (b) stOpen(+b.getAttribute("data-stitch")); });
   var cxMode = "cancel";
