@@ -834,12 +834,13 @@ section.who .whopanel { border: 0; border-radius: 0; background: transparent; }
 .board { display: block; width: 100%; height: auto; }
 .bc { cursor: pointer; outline: none; }
 .bc:focus-visible rect:first-child { stroke: var(--brass); stroke-width: 3; }
-.bd-n { font: 800 15px var(--font-body); fill: #1B2238; }
-.bd-s { font: 700 8px var(--font-body); fill: #1B2238; letter-spacing: 0.04em; }
-.bd-q { font: 400 22px var(--font-display); fill: #fff; stroke: rgba(0,0,0,.25); stroke-width: .6px; }
-.bd-t { font: 400 17px var(--font-display); fill: #fff; letter-spacing: 0.04em; }
-.bd-p { font: 800 16px var(--font-body); fill: #12351F; }
-.bd-s2 { font: 600 12px var(--font-body); fill: #2F5A3F; }
+.bd-n { font: 800 16px var(--font-body); fill: #1B2238; }
+.bd-nb { font: 800 11px var(--font-body); fill: #fff; }
+.bd-s { font: 700 9px var(--font-body); fill: #1B2238; letter-spacing: 0.04em; }
+.bd-q { font: 400 24px var(--font-display); fill: #fff; stroke: rgba(0,0,0,.25); stroke-width: .6px; }
+.bd-t { font: 400 15px var(--font-display); fill: #fff; letter-spacing: 0.04em; }
+.bd-p { font: 800 15px var(--font-body); fill: #12351F; }
+.bd-s2 { font: 600 11px var(--font-body); fill: #2F5A3F; }
 .bd-t { text-shadow: 0 1px 0 rgba(0,0,0,.3); }
 @media (prefers-reduced-motion: no-preference) { .bd-act { animation: bdpulse 1.5s ease-in-out infinite; } }
 @keyframes bdpulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
@@ -1654,17 +1655,6 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   function legMins(fromIdx, a, b) { return state.fixed && state.legTube[fromIdx] ? CIRCLE_TUBE[fromIdx] + TUBE_EXTRA : walkMin(a, b); }
   var BOARD_COLS = ["#955436", "#AAE0FA", "#D93A96", "#F7941D", "#ED1B24", "#FEF200", "#1FB25A", "#0072BB"];
   var BOARD_GROUPS = [2, 3, 3, 3, 3, 3, 3, 3];
-  var BOARD_CORNERS = { 0: "GO", 7: "JAIL", 14: "FREE", 21: "TO JAIL" };
-  function boardCell(i) {
-    if (i === 0) return [7, 7];
-    if (i <= 6) return [7 - i, 7];
-    if (i === 7) return [0, 7];
-    if (i <= 13) return [0, 14 - i];
-    if (i === 14) return [0, 0];
-    if (i <= 20) return [i - 14, 0];
-    if (i === 21) return [7, 0];
-    return [7, i - 21];
-  }
   /* ---- Playing pieces: 3D-rendered tokens, one per player ---- */
   var TOK_NAMES = ["Top hat", "Ship", "Racing car", "Boot", "Iron", "Thimble", "Wheelbarrow", "Tankard"];
   var TOK_B64 = [
@@ -1697,24 +1687,47 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     }
     return pl.piece;
   }
-  /* Where each piece stands inside a square when several share it. */
+  /* A square board: a ring of 28 squares (27 stops plus Chance), 8 along each side. The ring is thick, like a real board: the corners are
+     big squares and the squares between them are deep, so there is plenty of room in each one. */
+  var BTOT = 368, BDEP = 64, BSIDE = (BTOT - 2 * BDEP) / 6, BAND = 11;
+  var BOARD_CORNERS = { 0: "GO", 7: "JAIL", 14: "FREE", 21: "TO JAIL" };
+  function boardCell(i) {
+    if (i <= 7) return [7 - i, 7];
+    if (i <= 14) return [0, 14 - i];
+    if (i <= 21) return [i - 14, 0];
+    return [7, i - 21];
+  }
+  function bpos(k) { return k === 0 ? 0 : k === 7 ? BDEP + 6 * BSIDE : BDEP + (k - 1) * BSIDE; }
+  function bsize(k) { return (k === 0 || k === 7) ? BDEP : BSIDE; }
+  /* Where each piece stands inside a square when several share it: one layout for every square, so pieces can hop between them. */
   function tokOffsets(count) {
-    var s = count <= 1 ? 46 : count === 2 ? 36 : count <= 4 ? 30 : count <= 6 ? 26 : 24, st = count <= 1 ? 0 : count === 2 ? 18 : count <= 4 ? 17 : count <= 6 ? 14 : 13;
-    var cols = count <= 1 ? 1 : count <= 4 ? 2 : 3, rows = Math.ceil(count / cols), out = [];
+    var box = 50, cols = count <= 1 ? 1 : count <= 4 ? 2 : 3, rows = Math.ceil(count / cols), out = [];
+    var s = Math.min(46, box / cols * 1.4, box / rows * 1.4), sx = box / cols * 0.92, sy = box / rows * 0.92;
     for (var i = 0; i < count; i++) {
       var c = i % cols, r = Math.floor(i / cols);
-      out.push({ x: (c - (cols - 1) / 2) * st, y: (r - (rows - 1) / 2) * st * 0.9, s: s });
+      out.push({ x: (c - (cols - 1) / 2) * sx, y: (r - (rows - 1) / 2) * sy, s: s });
     }
     return out;
   }
-  function tokCentre(p, n, C) {
-    if (p === -1) return [7 * C + 23, 6 * C + 23];
-    var c = boardCell(p >= n ? 0 : p);
-    return [c[0] * C + 23, c[1] * C + 23];
+  /* Geometry of one square: its rectangle, which edge of the board it is on, and the part not taken by the colour band. */
+  function cellGeom(i) {
+    var c = boardCell(i), x = bpos(c[0]), y = bpos(c[1]), w = bsize(c[0]), hh = bsize(c[1]);
+    var bottom = c[1] === 7, top = c[1] === 0, left = c[0] === 0, right = c[0] === 7;
+    var corner = (bottom || top) && (left || right), fx = x, fy = y, fw = w, fh = hh;
+    if (!corner) {
+      if (bottom) { fy += BAND; fh -= BAND; } else if (top) { fh -= BAND; }
+      else if (left) { fw -= BAND; } else { fx += BAND; fw -= BAND; }
+    }
+    return { x: x, y: y, w: w, h: hh, fx: fx, fy: fy, fw: fw, fh: fh, cx: fx + fw / 2, cy: fy + fh / 2, bottom: bottom, top: top, left: left, right: right, corner: corner };
+  }
+  function tokCentre(p, n) {
+    if (p === -1) return [bpos(7) + BDEP / 2, bpos(6) + BSIDE / 2 + 3];
+    var g = cellGeom(p >= n ? 0 : p);
+    return [g.cx, g.cy + 3];
   }
   /* The route laid out as a board game: 27 squares round the edge, in order, going anticlockwise from GO. */
   function drawBoard(order) {
-    var C = 46, n = order.length, pubs = state.pubs, out = "", i, g = 0, left = BOARD_GROUPS[0], prop = [];
+    var n = order.length, pubs = state.pubs, out = "", i, g = 0, left = BOARD_GROUPS[0], prop = [], W = BTOT, MX = W / 2;
     for (i = 0; i < n; i++) {
       if (BOARD_CORNERS[i] != null) { prop.push(-1); continue; }
       if (left === 0) { g++; left = BOARD_GROUPS[g]; }
@@ -1734,54 +1747,59 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       '<filter id="bdSh" x="-8%" y="-8%" width="116%" height="124%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".45"/></filter>' +
       '<filter id="bdRs" x="-5%" y="-30%" width="110%" height="170%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".4"/></filter>' +
       '</defs>';
-    /* the raised board: dark green frame with a gold edge, then the playing surface */
-    out += '<rect x="-12" y="-12" width="392" height="392" rx="18" fill="url(#bdFrame)" filter="url(#bdSh)"/>' +
-      '<rect x="-9.500" y="-9.500" width="387" height="387" rx="16" fill="none" stroke="#E2BE5A" stroke-width="1.600"/>' +
-      '<rect x="-3" y="-3" width="374" height="374" rx="6" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>' +
-      '<rect x="' + C + '" y="' + C + '" width="' + 6 * C + '" height="' + 6 * C + '" fill="url(#bdCtr)" stroke="#6F8F73" stroke-width="1"/>' +
-      '<rect x="' + (C + 7) + '" y="' + (C + 7) + '" width="' + (6 * C - 14) + '" height="' + (6 * C - 14) + '" rx="4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.200"/>';
+    out += '<rect x="-12" y="-12" width="' + (W + 24) + '" height="' + (W + 24) + '" rx="18" fill="url(#bdFrame)" filter="url(#bdSh)"/>' +
+      '<rect x="-9.500" y="-9.500" width="' + (W + 19) + '" height="' + (W + 19) + '" rx="16" fill="none" stroke="#E2BE5A" stroke-width="1.600"/>' +
+      '<rect x="-3" y="-3" width="' + (W + 6) + '" height="' + (W + 6) + '" rx="6" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>' +
+      '<rect x="' + BDEP + '" y="' + BDEP + '" width="' + (W - 2 * BDEP) + '" height="' + (W - 2 * BDEP) + '" fill="url(#bdCtr)" stroke="#6F8F73" stroke-width="1"/>' +
+      '<rect x="' + (BDEP + 6) + '" y="' + (BDEP + 6) + '" width="' + (W - 2 * BDEP - 12) + '" height="' + (W - 2 * BDEP - 12) + '" rx="4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.200"/>';
     /* the Chance square sits between the last stop and GO */
-    out += '<g><rect x="' + 7 * C + '" y="' + 6 * C + '" width="' + C + '" height="' + C + '" fill="#F7B267" stroke="#7A6F4D" stroke-width=".8"/><rect x="' + 7 * C + '" y="' + 6 * C + '" width="' + C + '" height="' + C + '" fill="url(#bdGloss)"/><text x="' + (7 * C + 23) + '" y="' + (6 * C + 30) + '" text-anchor="middle" class="bd-q">?</text><text x="' + (7 * C + 23) + '" y="' + (6 * C + 41) + '" text-anchor="middle" class="bd-s">CHANCE</text></g>';
+    var cx0 = bpos(7), cy0 = bpos(6);
+    out += '<g><rect x="' + cx0 + '" y="' + cy0 + '" width="' + BDEP + '" height="' + BSIDE + '" fill="#F7B267" stroke="#7A6F4D" stroke-width=".8"/><rect x="' + cx0 + '" y="' + cy0 + '" width="' + BDEP + '" height="' + BSIDE + '" fill="url(#bdGloss)"/><text x="' + (cx0 + BDEP / 2) + '" y="' + (cy0 + 24) + '" text-anchor="middle" class="bd-q">?</text><text x="' + (cx0 + BDEP / 2) + '" y="' + (cy0 + 35) + '" text-anchor="middle" class="bd-s">CHANCE</text></g>';
     for (i = 0; i < n; i++) {
-      var c = boardCell(i), x = c[0] * C, y = c[1] * C, pi = order[i], d = !!state.done[pi], corner = BOARD_CORNERS[i] != null;
+      var gm = cellGeom(i), x = gm.x, y = gm.y, pi = order[i], d = !!state.done[pi], corner = gm.corner;
       var band = "";
       if (!corner) {
-        var col = BOARD_COLS[prop[i]], T = 11, bx = x, by = y, bw = C, bh = T;
-        if (c[1] === 7) { by = y; }
-        else if (c[1] === 0) { by = y + C - T; }
-        else if (c[0] === 0) { bx = x + C - T; bw = T; bh = C; }
-        else { bw = T; bh = C; }
+        var col = BOARD_COLS[prop[i]], bx = x, by = y, bw = gm.w, bh = BAND;
+        if (gm.bottom) { by = y; }
+        else if (gm.top) { by = y + gm.h - BAND; }
+        else if (gm.left) { bx = x + gm.w - BAND; bw = BAND; bh = gm.h; }
+        else { bw = BAND; bh = gm.h; }
         band = '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="' + col + '"/><rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="url(#bdGloss)"/><rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="none" stroke="rgba(0,0,0,.28)" stroke-width=".7"/>';
       }
       var isA = i === active, isS = i === sel;
+      /* the stop number sits in the top corner of the free space; once the pub is done it turns into a green badge */
+      var nx = gm.fx + 12, ny = gm.fy + 12;
       out += '<g class="bc" data-bc="' + i + '" role="button" tabindex="0" aria-label="Stop ' + (i + 1) + ': ' + esc(pubs[pi].name) + ', ' + esc(pubs[pi].note) + (d ? ", done" : "") + '">' +
-        '<rect x="' + x + '" y="' + y + '" width="' + C + '" height="' + C + '" fill="' + (corner ? CORNER_FILL[i] : "url(#bdCell)") + '" stroke="#7A6F4D" stroke-width=".8"/>' +
-        '<rect x="' + (x + .5) + '" y="' + (y + .5) + '" width="' + (C - 1) + '" height="' + (C - 1) + '" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1"/>' + band +
-        '<text x="' + (x + 23) + '" y="' + (y + 28) + '" text-anchor="middle" class="bd-n">' + (i + 1) + '</text>' +
-        (corner ? '<text x="' + (x + 23) + '" y="' + (y + 41) + '" text-anchor="middle" class="bd-s">' + BOARD_CORNERS[i] + '</text>' : '') +
-        (d ? '<circle cx="' + (x + 35) + '" cy="' + (y + 12) + '" r="8" fill="#17884F" stroke="#fff" stroke-width="1.200"/><path d="M' + (x + 31) + ' ' + (y + 12) + 'l3 3.200L' + (x + 39.500) + ' ' + (y + 8.500) + '" class="m-chk"/>' : '') +
-        (isA || isS ? '<rect class="' + (isA ? "bd-act" : "") + '" x="' + (x + 1.500) + '" y="' + (y + 1.500) + '" width="' + (C - 3) + '" height="' + (C - 3) + '" fill="none" stroke="' + (isA ? "#E8A317" : "#1F6FEB") + '" stroke-width="3"/>' : '') +
+        '<rect x="' + x + '" y="' + y + '" width="' + gm.w + '" height="' + gm.h + '" fill="' + (corner ? CORNER_FILL[i] : "url(#bdCell)") + '" stroke="#7A6F4D" stroke-width=".8"/>' +
+        '<rect x="' + (x + .5) + '" y="' + (y + .5) + '" width="' + (gm.w - 1) + '" height="' + (gm.h - 1) + '" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1"/>' + band +
+        (d ? '<circle cx="' + nx + '" cy="' + ny + '" r="10" fill="#17884F" stroke="#fff" stroke-width="1.200"/><text x="' + nx + '" y="' + (ny + 4.500) + '" text-anchor="middle" class="bd-nb">' + (i + 1) + '</text>'
+           : '<text x="' + nx + '" y="' + (ny + 5.500) + '" text-anchor="middle" class="bd-n">' + (i + 1) + '</text>') +
+        (corner ? '<text x="' + (x + gm.w / 2) + '" y="' + (y + gm.h - 8) + '" text-anchor="middle" class="bd-s">' + BOARD_CORNERS[i] + '</text>' : '') +
+        (isA || isS ? '<rect class="' + (isA ? "bd-act" : "") + '" x="' + (x + 1.500) + '" y="' + (y + 1.500) + '" width="' + (gm.w - 3) + '" height="' + (gm.h - 3) + '" fill="none" stroke="' + (isA ? "#E8A317" : "#1F6FEB") + '" stroke-width="3"/>' : '') +
         '</g>';
     }
-    /* centre ribbon */
-    out += '<g transform="translate(184 128) rotate(-32)" filter="url(#bdRs)"><rect x="-120" y="-21" width="240" height="42" fill="url(#bdRib)"/><rect x="-120" y="-21" width="240" height="42" fill="url(#bdGloss)" opacity=".55"/><rect x="-120" y="-16.500" width="240" height="33" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1"/><text x="0" y="6" text-anchor="middle" class="bd-t">CIRCLE LINE CRAWL</text></g>';
-    out += '<g transform="translate(184 216)"><circle r="17" fill="none" stroke="#DC241F" stroke-width="5.500"/><rect x="-24" y="-5.500" width="48" height="11" rx="1.500" fill="#0019A8" stroke="#fff" stroke-width="1"/></g>';
-    var allDone = doneCount >= n;
-    out += '<text x="184" y="256" text-anchor="middle" class="bd-p">' + (allDone ? "Back at Paddington. Cheers!" : doneCount + " of " + n + " pubs done") + '</text>';
-    out += '<text x="184" y="274" text-anchor="middle" class="bd-s2">One pub at every station</text>';
+    /* centre of the board */
+    var allDone = doneCount >= n, pw = 150, px0 = MX - pw / 2;
+    out += '<g transform="translate(' + MX + ' 134) rotate(-30)" filter="url(#bdRs)"><rect x="-92" y="-17" width="184" height="34" fill="url(#bdRib)"/><rect x="-92" y="-17" width="184" height="34" fill="url(#bdGloss)" opacity=".55"/><rect x="-92" y="-13" width="184" height="26" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1"/><text x="0" y="5.500" text-anchor="middle" class="bd-t">CIRCLE LINE CRAWL</text></g>';
+    out += '<g transform="translate(' + MX + ' 216)"><circle r="16" fill="none" stroke="#DC241F" stroke-width="5.500"/><rect x="-23" y="-5" width="46" height="10" rx="1.500" fill="#0019A8" stroke="#fff" stroke-width="1"/></g>';
+    out += '<text x="' + MX + '" y="254" text-anchor="middle" class="bd-p">' + (allDone ? "Back at Paddington. Cheers!" : doneCount + " of " + n + " pubs done") + '</text>';
+    out += '<text x="' + MX + '" y="270" text-anchor="middle" class="bd-s2">One pub at every station</text>';
+    out += '<rect x="' + px0 + '" y="278" width="' + pw + '" height="8" rx="4" fill="rgba(0,0,0,.18)"/>' +
+      (doneCount ? '<rect x="' + px0 + '" y="278" width="' + (pw * doneCount / n).toFixed(1) + '" height="8" rx="4" fill="#17884F"/>' : '') +
+      '<rect x="' + px0 + '" y="278" width="' + pw + '" height="8" rx="4" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1"/>';
     /* the players' pieces */
     var pos = active >= 0 ? active : n, np = state.players.length;
     var from = (state.tokPos == null || state.tokPos > n || state.tokPos < 0) ? pos : state.tokPos;
-    if (np && from !== pos && !reduced()) state.tokAnim = { from: from, to: pos, n: n, C: C };
+    if (np && from !== pos && !reduced()) state.tokAnim = { from: from, to: pos, n: n };
     else { state.tokAnim = null; state.tokPos = pos; from = pos; }
     if (np) {
-      var offs = tokOffsets(np), cen = tokCentre(from, n, C), idx = [];
+      var offs = tokOffsets(np), cen = tokCentre(from, n), idx = [];
       for (i = 0; i < np; i++) idx.push(i);
       idx.sort(function (a, b) { return offs[a].y - offs[b].y || offs[a].x - offs[b].x; });
       out += '<g class="tks" pointer-events="none">';
       idx.forEach(function (k) {
         var o = offs[k], pc = tokPiece(state.players[k]);
-        out += '<g class="tk" data-ti="' + k + '" transform="translate(0 0)"><image href="' + tokUrl(pc) + '" x="' + (cen[0] + o.x - o.s / 2).toFixed(1) + '" y="' + (cen[1] + o.y - o.s * 0.62).toFixed(1) + '" width="' + o.s + '" height="' + o.s + '"/></g>';
+        out += '<g class="tk" data-ti="' + k + '" transform="translate(0 0)"><image href="' + tokUrl(pc) + '" x="' + (cen[0] + o.x - o.s / 2).toFixed(1) + '" y="' + (cen[1] + o.y - o.s * 0.62).toFixed(1) + '" width="' + o.s.toFixed(1) + '" height="' + o.s.toFixed(1) + '"/></g>';
       });
       out += '</g>';
     }
@@ -1794,7 +1812,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
         return '<li><button type="button" class="tkchip" data-tk="' + pl.id + '" aria-label="' + esc(pl.name) + ' is the ' + TOK_NAMES[k] + '. Tap to change piece."><img src="' + tokUrl(k) + '" alt="" width="44" height="44"><span class="tkn">' + esc(pl.name) + '</span><span class="tkp">' + TOK_NAMES[k] + '</span></button></li>';
       }).join("") + '</ul>';
     } else strip = '<p class="tkhint">Add who\'s coming and each player gets a playing piece that moves round the board.</p>';
-    return '<svg class="board" viewBox="-12 -12 392 392" role="group" aria-label="Circle Line crawl as a board game">' + defs + out + '</svg>' +
+    return '<svg class="board" viewBox="-12 -12 ' + (W + 24) + ' ' + (W + 24) + '" role="group" aria-label="Circle Line crawl as a board game">' + defs + out + '</svg>' +
       '<div class="bsel"><div class="bsel-t"><strong>' + (sel + 1) + '. ' + esc(a.name) + '</strong><span>' + esc(sub) + '</span></div>' +
       '<button type="button" class="btn ghost sm" data-bjump="' + order[sel] + '">Go to this pub</button></div>' + strip;
   }
@@ -1806,10 +1824,10 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var pts = [], k;
     if (A.to > A.from) {
       for (k = A.from; k <= A.to; k++) {
-        if (k === A.n) { pts.push(tokCentre(-1, A.n, A.C)); pts.push(tokCentre(0, A.n, A.C)); }
-        else pts.push(tokCentre(k, A.n, A.C));
+        if (k === A.n) { pts.push(tokCentre(-1, A.n)); pts.push(tokCentre(0, A.n)); }
+        else pts.push(tokCentre(k, A.n));
       }
-    } else { pts = [tokCentre(A.from, A.n, A.C), tokCentre(A.to, A.n, A.C)]; }
+    } else { pts = [tokCentre(A.from, A.n), tokCentre(A.to, A.n)]; }
     var segs = pts.length - 1, H = A.to > A.from ? Math.max(70, Math.min(240, 2400 / segs)) : 420;
     var base = pts[0], t0 = performance.now(), myId = state.tokId = (state.tokId || 0) + 1, total = segs * H + (groups.length - 1) * 70;
     function ease(f) { return f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; }
