@@ -3524,7 +3524,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   }
   /* Ask Claude for the pubs in one place. */
   async function osmFetchArea(place, max) {
-    var CK = "pubpass-osm-v1:" + String(place).trim().toLowerCase() + "|" + max;
+    var CK = "pubpass-osm-v2:" + String(place).trim().toLowerCase() + "|" + max;
     try { var hit = JSON.parse(localStorage.getItem(CK)); if (hit && hit.v && Date.now() - hit.t < 7 * 864e5) return hit.v; } catch (e) {}
     var out = await osmFetchAreaLive(place, max);
     try { if (out && out.list && out.list.length) localStorage.setItem(CK, JSON.stringify({ t: Date.now(), v: out })); } catch (e) {}
@@ -3541,26 +3541,48 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     if (!g || !g.length) g = await geo("");
     if (!g || !g.length) throw new Error("Could not find that place. Try a bigger town or a postcode.");
     var c = { lat: parseFloat(g[0].lat), lng: parseFloat(g[0].lon) };
-    var q = '[out:json][timeout:20];nwr["amenity"="pub"]["name"](around:1500,' + c.lat + "," + c.lng + ");out center 120;";
-    var j = null, ENDS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
-    for (var ei = 0; ei < ENDS.length && !j; ei++) {
-      try {
-        var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 25000);
-        var r2 = await fetch(ENDS[ei], { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ac.signal });
-        clearTimeout(tm);
-        if (r2.ok) j = await r2.json();
-      } catch (e) { /* try the next server */ }
+    var ENDS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+    /* Pubs and bars with a name, within radius metres. Tries each server in turn. */
+    async function ask(radius) {
+      var q = '[out:json][timeout:20];nwr["amenity"~"^(pub|bar)$"]["name"](around:' + radius + "," + c.lat + "," + c.lng + ");out center 500;";
+      for (var pass = 0; pass < 2; pass++) {
+       if (pass) await sleep(2500);
+       for (var ei = 0; ei < ENDS.length; ei++) {
+        var tm = null;
+        try {
+          var ac = new AbortController(); tm = setTimeout(function () { ac.abort(); }, pass ? 15000 : 22000);
+          var r2 = await fetch(ENDS[ei], { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ac.signal });
+          clearTimeout(tm);
+          if (r2.ok) { var jj = await r2.json(); if (jj && Array.isArray(jj.elements)) return jj; }
+        } catch (e) { if (tm) clearTimeout(tm); /* try the next server */ }
+       }
+      }
+      return null;
     }
-    if (!j) throw new Error("Pub search is busy. Try again in a minute.");
-    var seen = {}, list = [];
-    (j.elements || []).forEach(function (e) {
-      var lat = e.lat != null ? e.lat : e.center && e.center.lat, lng = e.lon != null ? e.lon : e.center && e.center.lon, nm = e.tags && e.tags.name;
-      if (typeof lat !== "number" || typeof lng !== "number" || !nm) return;
-      var k = nm.toLowerCase() + "|" + lat.toFixed(3); if (seen[k]) return; seen[k] = 1;
-      list.push({ name: nm.slice(0, 60), lat: lat, lng: lng, note: (e.tags["addr:street"] || "").slice(0, 60), d: meters(c, { lat: lat, lng: lng }) });
-    });
-    list.sort(function (a, b) { return a.d - b.d; });
-    list = list.slice(0, max).map(function (p) { return { name: p.name, lat: p.lat, lng: p.lng, note: p.note }; });
+    function parse(j) {
+      var seen = {}, list = [];
+      (j.elements || []).forEach(function (e) {
+        var lat = e.lat != null ? e.lat : e.center && e.center.lat, lng = e.lon != null ? e.lon : e.center && e.center.lon, nm = e.tags && e.tags.name;
+        if (typeof lat !== "number" || typeof lng !== "number" || !nm) return;
+        if (/\((closed|demolished|former|disused)\)/i.test(nm) || e.tags.disused || e.tags["disused:amenity"] || e.tags.abandoned) return;
+        var k = nm.toLowerCase() + "|" + lat.toFixed(3) + "|" + lng.toFixed(3); if (seen[k]) return; seen[k] = 1;
+        var bar = e.tags.amenity === "bar", street = e.tags["addr:street"] || "";
+        var d = meters(c, { lat: lat, lng: lng });
+        list.push({ name: nm.slice(0, 60), lat: lat, lng: lng, note: street.slice(0, 60), d: d, bar: bar, score: d });
+      });
+      list.sort(function (a, b) { return a.score - b.score; });
+      return list;
+    }
+    /* Start close; if there are too few pubs, look wider (up to 6 km). */
+    var RADII = [1500, 3500, 6000], best = null;
+    for (var ri = 0; ri < RADII.length; ri++) {
+      var j = await ask(RADII[ri]);
+      if (!j) { if (!best) throw new Error("Pub search is busy. Try again in a minute."); break; }
+      var cur = parse(j);
+      if (!best || cur.length >= best.length) best = cur;
+      if (best.length >= max) break;
+    }
+    var list = best.slice(0, max).map(function (p) { return { name: p.name, lat: p.lat, lng: p.lng, note: p.note }; });
     var area = String(g[0].display_name || place).split(", ").slice(0, 3).join(", ");
     return { area: area, list: list };
   }
