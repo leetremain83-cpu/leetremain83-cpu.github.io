@@ -187,8 +187,25 @@ a.maplink { color: var(--accent); font-weight: 600; width: fit-content; }
 .gtbl th:nth-child(2), .gtbl td:nth-child(2) { text-align: left; }
 .gtbl .parrow td { color: var(--muted); }
 .gtbl tr.win td { font-weight: 700; background: var(--ok-bg); }
-.gtbl td.gu { color: var(--ok); }
-.gtbl td.go { color: var(--bad); }
+.gtbl td.gu { background: #1E9E58; color: #fff; font-weight: 700; }
+.gtbl td.go { background: #D63C3C; color: #fff; font-weight: 700; }
+.gtbl td.gp { background: #F5C518; color: #2A1A00; font-weight: 700; }
+.gtbl td.dnf { background-image: linear-gradient(to top right, transparent calc(50% - 1.5px), rgba(120,0,0,.55) calc(50% - 1.5px), rgba(120,0,0,.55) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
+.gedit { grid-template-columns: minmax(0, 1fr) auto; }
+.gedit .gname { display: flex; flex-direction: column; gap: 1px; }
+.gctl { display: flex; align-items: center; gap: 5px; }
+.gedit .gin { width: 3.3em; font-weight: 800; font-size: 1.1rem; }
+.gstep { flex: none; width: 2.5em; height: 2.5em; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-weight: 800; font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.gstep:active { transform: scale(.94); }
+.gstep:focus-visible, .gdnf:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.gdnf { flex: none; height: 2.5em; padding: 0 9px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-weight: 800; font-size: 0.78rem; letter-spacing: .03em; cursor: pointer; }
+.gdnf.on { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.gwrap { position: relative; display: inline-block; line-height: 0; }
+.gwrap.dnf::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 8px; background: linear-gradient(to top right, transparent calc(50% - 1px), rgba(120,0,0,.5) calc(50% - 1px), rgba(120,0,0,.5) calc(50% + 1px), transparent calc(50% + 1px)); }
+.gin.sc-o, .gval.sc-o { background: #D63C3C; color: #fff; border-color: #B02A2A; }
+.gin.sc-u, .gval.sc-u { background: #1E9E58; color: #fff; border-color: #15733F; }
+.gin.sc-p, .gval.sc-p { background: #F5C518; color: #2A1A00; border-color: #C79B00; }
+.gval.sc-o, .gval.sc-u, .gval.sc-p { border-radius: 8px; padding: 4px 0; width: 3.3em; font-weight: 800; }
 .bowlsec { display: flex; flex-direction: column; gap: 8px; }
 .bowlsec .shotbtn { width: 100%; background: linear-gradient(135deg, #5B3FD0, #3A2596); color: #fff; border: 0; }
 .bowlsec .shotbtn.on { background: linear-gradient(135deg, #D9CCFF, #A78BFA); color: #1E0F5C; }
@@ -1835,6 +1852,24 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     });
   }
   function holePar(pi) { return GOLF_DRINKS[state.golf[pi]].par; }
+  function isDnf(pi, pl) { var s = state.scores[pi]; return !!(s && s["d" + pl.id]); }
+  function golfCls(v, par) { return v == null ? "" : v < par ? "sc-u" : v > par ? "sc-o" : "sc-p"; }
+  function golfSet(pi, id, v, dnf, fromTyping) {
+    state.scores[pi] = state.scores[pi] || {};
+    if (v == null) delete state.scores[pi][id]; else state.scores[pi][id] = v;
+    if (dnf && v != null) state.scores[pi]["d" + id] = 1; else delete state.scores[pi]["d" + id];
+    var inp = document.querySelector('.gin[data-gh="' + pi + '"][data-gp="' + id + '"]');
+    if (inp) {
+      if (!fromTyping) inp.value = v == null ? "" : v;
+      inp.classList.remove("sc-u", "sc-o", "sc-p");
+      var c = golfCls(v, holePar(pi)); if (c) inp.classList.add(c);
+      if (inp.parentNode) inp.parentNode.classList.toggle("dnf", !!(dnf && v != null));
+      var row = inp.closest(".grow"), rel = row && row.querySelector(".grel");
+      if (rel) rel.textContent = v == null ? "" : dnf ? "Did not finish" : relLabel(v, holePar(pi));
+      var db = row && row.querySelector(".gdnf"); if (db) { db.classList.toggle("on", !!(dnf && v != null)); db.setAttribute("aria-pressed", dnf && v != null ? "true" : "false"); }
+    }
+    var m = document.querySelector('[data-golfmsg="' + pi + '"]'); if (m) m.hidden = true;
+  }
   function scoreOf(pi, pl) { var s = state.scores[pi]; return s && s[pl.id] != null ? s[pl.id] : null; }
   function missingScores(pi) { return state.players.filter(function (pl) { return scoreOf(pi, pl) == null; }); }
   function relLabel(score, par) {
@@ -1855,18 +1890,22 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     if (!done && pi !== active) return '<span class="gnote">Scoring opens once the hole before is locked in.</span>';
     out += '<div class="gcard">';
     state.players.forEach(function (pl) {
-      var sc = scoreOf(pi, pl), rel = sc == null ? "" : relLabel(sc, par);
+      var sc = scoreOf(pi, pl), dn = sc != null && isDnf(pi, pl), rel = sc == null ? "" : dn ? "Did not finish" : relLabel(sc, par), cl = golfCls(sc, par);
       if (done) {
-        out += '<div class="grow"><span class="gname">' + esc(pl.name) + '</span><span class="gval">' + (sc == null ? "–" : sc) + '</span><span class="grel">' + rel + '</span></div>';
+        out += '<div class="grow"><span class="gname">' + esc(pl.name) + '</span><span class="gwrap' + (dn ? " dnf" : "") + '"><span class="gval ' + cl + '">' + (sc == null ? "–" : sc) + '</span></span><span class="grel">' + rel + '</span></div>';
       } else {
-        out += '<label class="grow"><span class="gname">' + esc(pl.name) + '</span>' +
-          '<input class="gin" type="number" inputmode="numeric" min="1" max="30" step="1" data-gh="' + pi + '" data-gp="' + pl.id + '" value="' + (sc == null ? "" : sc) + '" placeholder="Par ' + par + '" aria-label="' + esc(pl.name) + ', sips at ' + esc(state.pubs[pi].name) + '">' +
-          '<span class="grel">' + rel + '</span></label>';
+        var nm = esc(pl.name), at = esc(state.pubs[pi].name), ids = 'data-gh="' + pi + '" data-gp="' + pl.id + '"';
+        out += '<div class="grow gedit"><span class="gname">' + nm + '<span class="grel">' + rel + '</span></span><span class="gctl">' +
+          '<button type="button" class="gstep" data-gstep="-1" ' + ids + ' aria-label="One less sip for ' + nm + '">\u2212</button>' +
+          '<span class="gwrap' + (dn ? " dnf" : "") + '"><input class="gin ' + cl + '" type="number" inputmode="numeric" min="1" max="30" step="1" ' + ids + ' value="' + (sc == null ? "" : sc) + '" placeholder="' + par + '" aria-label="' + nm + ', sips at ' + at + '"></span>' +
+          '<button type="button" class="gstep" data-gstep="1" ' + ids + ' aria-label="One more sip for ' + nm + '">+</button>' +
+          '<button type="button" class="gdnf' + (dn ? " on" : "") + '" data-gdnf="1" ' + ids + ' aria-pressed="' + (dn ? "true" : "false") + '" title="Did not finish: scores 9" aria-label="' + nm + ' did not finish, scores 9">DNF</button>' +
+          '</span></div>';
       }
     });
     out += '</div>';
     out += done ? '<span class="gnote">Locked in. Tap the tick to edit.</span>'
-      : '<span class="gnote">Enter every sip count, then ' + (last ? "tap Pub completed to lock them in." : "tap Directions or Pub completed to lock them in.") + '</span>';
+      : '<span class="gnote">Enter every sip count (DNF = did not finish, scores 9), then ' + (last ? "tap Pub completed to lock them in." : "tap Directions or Pub completed to lock them in.") + '</span>';
     return out;
   }
   /* Why this pub cannot be locked in yet, or "" when it can. */
@@ -1916,7 +1955,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var rows = state.players.map(function (pl) {
       var sc = eff.map(function (q) { return scoreOf(q, pl); }), tot = 0, parScored = 0;
       sc.forEach(function (v, i) { if (v == null) anyMissing = true; else { tot += v; parScored += pars[i]; } });
-      return { name: pl.name, sc: sc, tot: tot, diff: tot - parScored };
+      return { name: pl.name, pl: pl, sc: sc, tot: tot, diff: tot - parScored };
     });
     rows.sort(function (a, b) { return a.diff - b.diff || a.tot - b.tot; });
     rows.forEach(function (r, i) { r.pos = i > 0 && r.diff === rows[i - 1].diff && r.tot === rows[i - 1].tot ? rows[i - 1].pos : i + 1; });
@@ -1928,8 +1967,8 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     h += '<tr class="parrow"><td></td><td>Par</td>' + pars.map(function (v) { return '<td>' + v + '</td>'; }).join("") + '<td>' + parSum + '</td><td></td></tr>';
     rows.forEach(function (r) {
       h += '<tr' + (r.pos === 1 ? ' class="win"' : '') + '><td>' + ordinal(r.pos) + '</td><td>' + esc(r.name) + '</td>' +
-        r.sc.map(function (v, i) {
-          return '<td' + (v == null ? "" : v < pars[i] ? ' class="gu"' : v > pars[i] ? ' class="go"' : "") + '>' + (v == null ? "–" : v) + '</td>';
+        r.sc.map(function (v, i) { var pl = r.pl;
+          return '<td' + (v == null ? "" : ' class="' + (v < pars[i] ? "gu" : v > pars[i] ? "go" : "gp") + (isDnf(eff[i], pl) ? " dnf" : "") + '"') + '>' + (v == null ? "–" : v) + '</td>';
         }).join("") + '<td>' + r.tot + '</td><td>' + (r.diff === 0 ? "E" : (r.diff > 0 ? "+" : "−") + Math.abs(r.diff)) + '</td></tr>';
     });
     $("gtbl").innerHTML = h + '</tbody>';
@@ -3447,13 +3486,22 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     if (!t.classList || !t.classList.contains("gin")) return;
     var pi = +t.getAttribute("data-gh"), id = +t.getAttribute("data-gp"), v = parseInt(t.value, 10), ok = !isNaN(v) && v >= 1;
     if (ok) v = Math.min(v, 30);
-    state.scores[pi] = state.scores[pi] || {};
-    if (ok) state.scores[pi][id] = v; else delete state.scores[pi][id];
-    var rel = t.parentNode.querySelector(".grel");
-    if (rel) rel.textContent = ok ? relLabel(v, holePar(pi)) : "";
-    var m = document.querySelector('[data-golfmsg="' + pi + '"]');
-    if (m) m.hidden = true;
+    golfSet(pi, id, ok ? v : null, false, true);
   });
+  /* + and - next to each score, and Did not finish (scores 9). */
+  $("route").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-gstep],[data-gdnf]");
+    if (!b) return;
+    e.stopImmediatePropagation();
+    var pi = +b.getAttribute("data-gh"), id = +b.getAttribute("data-gp"), cur = scoreOf(pi, { id: id });
+    if (b.hasAttribute("data-gdnf")) {
+      if (cur != null && isDnf(pi, { id: id })) golfSet(pi, id, null, false);
+      else golfSet(pi, id, 9, true);
+      return;
+    }
+    var d = +b.getAttribute("data-gstep"), nv = cur == null ? holePar(pi) : Math.max(1, Math.min(30, cur + d));
+    golfSet(pi, id, nv, false);
+  }, true);
 
   /* ---- Pub database: every searched area is saved and loads instantly next time ---- */
   var UK_PLACES = ["Soho, London", "Covent Garden, London", "Shoreditch, London", "Camden Town, London", "Brixton, London", "Greenwich, London", "Islington, London", "Borough, London", "Clapham, London", "Notting Hill, London", "Hackney, London", "Richmond, London", "Birmingham", "Manchester", "Liverpool", "Leeds", "Sheffield", "Bristol", "Newcastle upon Tyne", "Nottingham", "Leicester", "Coventry", "Bradford", "Hull", "Stoke-on-Trent", "Wolverhampton", "Derby", "Southampton", "Portsmouth", "Plymouth", "Brighton", "Reading", "Northampton", "Luton", "Bolton", "Sunderland", "Norwich", "Swindon", "Oxford", "Cambridge", "York", "Bath", "Exeter", "Gloucester", "Worcester", "Hereford", "Chester", "Lincoln", "Peterborough", "Ipswich", "Colchester", "Chelmsford", "Southend-on-Sea", "Canterbury", "Dover", "Folkestone", "Maidstone", "Rochester, Kent", "Chatham, Kent", "Tunbridge Wells", "Guildford", "Winchester", "Salisbury", "Bournemouth", "Poole", "Weymouth", "Taunton", "Truro", "Falmouth", "Penzance", "St Ives, Cornwall", "Newquay", "Barnstaple", "Torquay", "Cheltenham", "Stratford-upon-Avon", "Warwick", "Leamington Spa", "Shrewsbury", "Telford", "Stafford", "Lichfield", "Buxton", "Chesterfield", "Mansfield", "Newark-on-Trent", "Grimsby", "Scunthorpe", "Harrogate", "Scarborough", "Whitby", "Ripon", "Durham", "Middlesbrough", "Darlington", "Carlisle", "Kendal", "Keswick", "Lancaster", "Preston", "Blackpool", "Blackburn", "Burnley", "Wigan", "Warrington", "Stockport", "Oldham", "Rochdale", "Huddersfield", "Halifax", "Wakefield", "Doncaster", "Rotherham", "Barnsley", "Kingston upon Thames", "Croydon", "Bromley", "Watford", "St Albans", "Stevenage", "Bedford", "Milton Keynes", "Aylesbury", "High Wycombe", "Slough", "Windsor", "Maidenhead", "Basingstoke", "Farnham", "Horsham", "Crawley", "Worthing", "Eastbourne", "Hastings", "Lewes", "Chichester", "Bognor Regis", "Isle of Wight, Newport", "Edinburgh", "Glasgow", "Aberdeen", "Dundee", "Inverness", "Perth, Scotland", "Stirling", "St Andrews", "Fort William", "Oban", "Ayr", "Kirkcaldy", "Cardiff", "Swansea", "Newport, Wales", "Wrexham", "Aberystwyth", "Bangor, Wales", "Llandudno", "Carmarthen", "Belfast", "Derry, Northern Ireland", "Lisburn", "Newry", "Armagh"];
