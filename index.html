@@ -1753,11 +1753,20 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var used = {}; used[startIdx] = true;
     var order = [startIdx];
     if (state.fixed) { order = []; for (var f = 0; f < pubs.length; f++) order.push(f); n = 0; }
+    /* Head toward the far end of the area and don't double back. */
+    var fx = 0, fy = 0, fk = Math.cos(pubs[startIdx].lat * Math.PI / 180), fd = 0, fi;
+    if (!state.fixed) for (fi = 0; fi < pubs.length; fi++) {
+      var dd = meters(pubs[startIdx], pubs[fi]);
+      if (dd > fd) { fd = dd; fx = (pubs[fi].lng - pubs[startIdx].lng) * fk; fy = pubs[fi].lat - pubs[startIdx].lat; }
+    }
+    var fl = Math.sqrt(fx * fx + fy * fy) || 1; fx /= fl; fy /= fl;
+    function fwd(p) { return (p.lng * fk) * fx + p.lat * fy; }
     while (order.length < n) {
       var cur = pubs[order[order.length - 1]], best = -1, bd = Infinity;
       for (var i = 0; i < pubs.length; i++) {
         if (used[i]) continue;
         var d = meters(cur, pubs[i]);
+        if (!state.fixed && fd > 0) { var back = fwd(cur) - fwd(pubs[i]); if (back > 0) d += back * 111000 * 1.5; }
         if (d < bd) { bd = d; best = i; }
       }
       if (best < 0) break;
@@ -3082,8 +3091,8 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
 
   function render() {
     var pubs = state.pubs;
-    var max = state.fixed ? pubs.length : Math.min(10, pubs.length);
-    if (state.bowlOn) state.count = max;
+    var max = state.fixed ? pubs.length : Math.min(20, pubs.length);
+    if (state.bowlOn) state.count = Math.min(10, max);
     if (state.count > max) state.count = max;
     if (state.count < 2) state.count = Math.min(2, max);
     if (state.start >= pubs.length) state.start = 0;
@@ -3583,6 +3592,17 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       if (best.length >= max) break;
     }
     var list = best.slice(0, max).map(function (p) { return { name: p.name, lat: p.lat, lng: p.lng, note: p.note }; });
+    /* Order the list along the long axis of the area, one end to the other. */
+    if (list.length > 2) {
+      var kx = Math.cos(c.lat * Math.PI / 180), mx = 0, my = 0, i2;
+      for (i2 = 0; i2 < list.length; i2++) { mx += list[i2].lng * kx; my += list[i2].lat; }
+      mx /= list.length; my /= list.length;
+      var sxx = 0, syy = 0, sxy = 0;
+      for (i2 = 0; i2 < list.length; i2++) { var ax = list[i2].lng * kx - mx, ay = list[i2].lat - my; sxx += ax * ax; syy += ay * ay; sxy += ax * ay; }
+      var th = 0.5 * Math.atan2(2 * sxy, sxx - syy), ux = Math.cos(th), uy = Math.sin(th);
+      if (ux < 0 || (Math.abs(ux) < 1e-9 && uy < 0)) { ux = -ux; uy = -uy; }
+      list.sort(function (a, b) { return ((a.lng * kx - mx) * ux + (a.lat - my) * uy) - ((b.lng * kx - mx) * ux + (b.lat - my) * uy); });
+    }
     var area = String(g[0].display_name || place).split(", ").slice(0, 3).join(", ");
     return { area: area, list: list };
   }
@@ -3834,7 +3854,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     busy = true; $("findBtn").disabled = true; $("findBtn").textContent = "Finding…";
     st.className = "status"; st.textContent = "Looking for pubs near " + place + "…";
     try {
-      var r = await fetchArea(sample, place, 14);
+      var r = await fetchArea(sample, place, 24);
       if (r.list.length < 3) throw new Error("Not enough pubs found there. Try a bigger town or a postcode.");
       var wrote = await saveArea(slugArea(place), r.area || place, r.list);
       useList(r.list, r.area, wrote ? "Saved to the pub database" : "");
