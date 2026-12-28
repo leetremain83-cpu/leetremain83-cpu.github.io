@@ -218,6 +218,22 @@ a.maplink { color: var(--accent); font-weight: 600; width: fit-content; }
 .bgb { font: inherit; font-weight: 600; font-size: 0.88rem; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
 .bgb.on { background: var(--c-purple); color: #fff; border-color: var(--c-purple); }
 .bgb:focus-visible, .bin:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.bhow { background: var(--bg); border: 1.5px solid var(--line); border-left: 5px solid var(--c-purple); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.bhow-t { font-weight: 800; font-size: 0.98rem; }
+.bhow ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 3px; }
+.bsc { margin: 0; color: var(--muted); font-size: 0.82rem; border-top: 1px dashed var(--line); padding-top: 6px; }
+.bwrap { display: flex; gap: 10px; align-items: flex-start; }
+.bcol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.bl { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+.bchips { display: flex; flex-wrap: wrap; gap: 5px; }
+.bn { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-weight: 800; cursor: pointer; padding: 0; }
+.bn.wide { width: 46px; border-radius: 19px; }
+.bn.on { background: var(--c-purple); color: #fff; border-color: var(--c-purple); }
+.bn:active { transform: scale(.94); }
+.bn:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.bstat { font-size: 0.86rem; font-weight: 600; margin-top: 4px; }
+.bpcol { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--fg); }
+.bpn { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
 .blab { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; font-size: 0.88rem; color: var(--fg); }
 .blab span { min-width: 0; text-align: left; }
 .bin { width: 4.6em; flex: none; min-width: 0; font: inherit; text-align: center; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 4px; }
@@ -1090,11 +1106,12 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       <details class="rules" open>
         <summary>How it works</summary>
         <ol>
-          <li>Ten pubs, ten frames. Every pub has a drink or a small tabletop challenge worth 10 pins: one pin per sip or item.</li>
-          <li>You get two bowls at each pub. Each bowl, you try to clear what is left. Pins knocked down = how much you cleared.</li>
-          <li>Scored like real ten-pin bowling. Open frame: just the pins you cleared. Spare (cleared on the second bowl): 10 plus the pins from your next bowl. Strike (cleared with the first bowl): 10 plus the pins from your next two bowls.</li>
-          <li>The last pub gets bonus bowls: two after a strike, one after a spare.</li>
-          <li>A perfect game is 300. Highest total wins.</li>
+          <li><b>Ten pubs, ten frames.</b> Each pub is one frame with a challenge made of 10 pins: either a drink split into tenths, or 10 small tabletop tries. The app spells out exactly what the pins are at every pub.</li>
+          <li><b>Two bowls per frame.</b> Bowl 1: go for all 10. Bowl 2: go only for the pins still standing. After each bowl, tap how many went down. A pin picture shows what is left standing.</li>
+          <li><b>Strike</b> = all 10 down in bowl 1. <b>Spare</b> = all 10 down by bowl 2. <b>Open</b> = some left standing.</li>
+          <li><b>Scoring.</b> Open: just the pins you knocked down. Spare: 10 plus the pins from your next bowl. Strike: 10 plus the pins from your next two bowls. Example: a strike, then 7 and 2 in the next frame, scores 10 + 9 = 19 for the strike frame.</li>
+          <li><b>Last pub:</b> a strike earns two bonus bowls and a spare earns one. The last pub is always a tabletop challenge, so a bonus bowl never means another drink.</li>
+          <li>A perfect game is 300. Highest total wins. Go at your own pace: any drink can be swapped for a soft drink, and drinking against a clock is never compulsory.</li>
         </ol>
       </details>
       <div class="label">The ten frames</div>
@@ -2070,7 +2087,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     if (state.tenOn) { if (!tenReady()) return "Put at least one player on each side in the Pub Tennis box first."; return tGame(pi).win ? "" : "Play the game out first. Give points until someone wins it (or tap Game to a side)."; }
     if (state.hoopOn) { var hm = hoopMissing(pi); if (hm.length) return "Not done yet. " + hm.map(function (pl) { var r = hoopRes(pi, pl); return pl.name + ": " + (!r || r.tier == null ? "pick Free throw, 2-pointer or 3-pointer, then tap Scored or Missed" : "tap Scored or Missed"); }).join(". ") + "."; return ""; }
     var miss = state.bowlOn ? bowlMissing(pi) : missingScores(pi);
-    if (state.bowlOn && miss.length) { var bl2 = eff.indexOf(pi) === eff.length - 1, un = bowlItem(pi).u; return "Not done yet. " + miss.map(function (pl) { return pl.name + ": " + bowlWhy(bowlRes(pi, pl), bl2, un); }).join(". ") + "."; }
+    if (state.bowlOn && miss.length) { var bl2 = eff.indexOf(pi) === eff.length - 1, un = 0; return "Not done yet. " + miss.map(function (pl) { return pl.name + ": " + bowlWhy(bowlRes(pi, pl), bl2); }).join(". ") + "."; }
     if (miss.length) return "Enter a score for " + miss.map(function (pl) { return pl.name; }).join(", ") + " first.";
     return "";
   }
@@ -2109,20 +2126,69 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   }
 
   /* ---- Pub Bowling: ten pubs, ten frames ---- */
+  var BOWL_SCORE = "Strike (all 10 down in bowl 1): 10 + your next 2 bowls. Spare (all 10 down by bowl 2): 10 + your next bowl. Open (some left standing): just the pins you knocked down.";
+  function bowlDrink(name, glass, secs) {
+    return { n: name, k: "drink",
+      rack: "The full " + glass + " is your 10 pins. Every tenth you drink knocks one pin down.",
+      b1: "Drink for " + secs + " seconds, at your own pace. Pins down = tenths you finished.",
+      b2: "Another " + secs + " seconds to finish what is left.",
+      left: "Pins left = tenths still in the glass." };
+  }
   var BOWL_POOL = [
-    { n: "Pint of lager", u: "sips" }, { n: "Pint of cider", u: "sips" }, { n: "Pint of Guinness", u: "sips" },
-    { n: "Glass of wine", u: "sips" }, { n: "Rum and coke", u: "sips" }, { n: "Half of bitter", u: "sips" },
-    { n: "Shot and mixer", u: "sips" }, { n: "Flip 10 beer mats", u: "mats" },
-    { n: "Bounce 10 coins into a pint glass", u: "coins" }, { n: "Flick 10 bottle tops into a glass", u: "bottle tops" }
+    bowlDrink("Pint of lager", "pint", 30), bowlDrink("Pint of cider", "pint", 30), bowlDrink("Pint of Guinness", "pint", 40),
+    bowlDrink("Glass of wine", "glass", 30), bowlDrink("Rum and coke", "glass", 25), bowlDrink("Half of bitter", "half pint", 20),
+    { n: "Shot and mixer", k: "drink",
+      rack: "The shot is 5 pins and the mixer is the other 5. Every fifth of the mixer knocks one pin down.",
+      b1: "Down the shot in one go for 5 pins, then drink the mixer for 20 seconds. Pins down = shot (5) + fifths of the mixer finished.",
+      b2: "Another 20 seconds on the mixer.",
+      left: "Pins left = fifths of the mixer still in the glass, plus 5 if the shot was not downed." },
+    { n: "Flip 10 beer mats", k: "items",
+      rack: "10 beer mats, flipped one at a time.",
+      b1: "Slide a mat half over the table edge, flip it up with one hand and catch it. Caught = a pin down. Do all 10.",
+      b2: "Redo only the mats you dropped.",
+      left: "Pins left = mats still dropped after bowl 2." },
+    { n: "Bounce 10 coins into a pint glass", k: "items",
+      rack: "10 coins and an empty pint glass in the middle of the table.",
+      b1: "Bounce each coin off the table so it lands in the glass. In the glass = a pin down. Do all 10.",
+      b2: "Bounce again only the coins that missed.",
+      left: "Pins left = coins still not in the glass after bowl 2." },
+    { n: "Flick 10 bottle tops onto a mat", k: "items",
+      rack: "10 bottle tops (or coins) and a beer mat about 50 cm away.",
+      b1: "Flick each top across the table so it stays on the mat. On the mat = a pin down. Do all 10.",
+      b2: "Reflick only the ones that missed.",
+      left: "Pins left = tops still off the mat after bowl 2." },
+    { n: "Catch 10 peanuts or crisps", k: "items",
+      rack: "10 peanuts or crisps (or 10 beer mats to flip if you would rather not eat).",
+      b1: "Toss each one up and catch it in your mouth, no hands. Caught = a pin down. Do all 10.",
+      b2: "Toss again only the ones you dropped.",
+      left: "Pins left = ones still dropped after bowl 2." },
+    { n: "Spin 10 coins", k: "items",
+      rack: "10 coin spins on the table.",
+      b1: "Spin a coin and have someone count. If it keeps spinning for 3 seconds, that is a pin down. Do all 10.",
+      b2: "Respin only the ones that fell early.",
+      left: "Pins left = spins that still fell early." },
+    { n: "Name 10 beers", k: "items",
+      rack: "10 different beers, lagers or ciders.",
+      b1: "You have 30 seconds to name them. Each new, real one = a pin down. No repeats.",
+      b2: "20 more seconds to name the rest.",
+      left: "Pins left = names you still need." },
+    { n: "Name 10 cocktails", k: "items",
+      rack: "10 different cocktails.",
+      b1: "You have 30 seconds to name them. Each new, real one = a pin down. No repeats.",
+      b2: "20 more seconds to name the rest.",
+      left: "Pins left = names you still need." }
   ];
+  /* The last pub is always a tabletop challenge, so a bonus bowl never means an extra drink. */
   function bowlAssign(eff) {
-    var used = {}, i;
-    eff.forEach(function (pi) { if (state.bowlCh[pi] != null) used[state.bowlCh[pi]] = 1; });
-    eff.forEach(function (pi) {
+    var used = {}, i, lastPi = eff[eff.length - 1];
+    function ok(pi, k) { return pi !== lastPi || BOWL_POOL[k].k === "items"; }
+    eff.forEach(function (pi) { if (state.bowlCh[pi] != null && ok(pi, state.bowlCh[pi])) used[state.bowlCh[pi]] = 1; else if (state.bowlCh[pi] != null) delete state.bowlCh[pi]; });
+    var seq = eff.slice(); seq.unshift(seq.pop());
+    seq.forEach(function (pi) {
       if (state.bowlCh[pi] != null) return;
       var pool = [];
-      for (i = 0; i < BOWL_POOL.length; i++) if (!used[i]) pool.push(i);
-      if (!pool.length) for (i = 0; i < BOWL_POOL.length; i++) pool.push(i);
+      for (i = 0; i < BOWL_POOL.length; i++) if (!used[i] && ok(pi, i)) pool.push(i);
+      if (!pool.length) for (i = 0; i < BOWL_POOL.length; i++) if (ok(pi, i)) pool.push(i);
       var pick = pool[rnd(pool.length)];
       state.bowlCh[pi] = pick; used[pick] = 1;
     });
@@ -2132,28 +2198,31 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
      Strike: 10 + the next two bowls. Spare: 10 + the next bowl. Open: just the pins. The last pub gets bonus bowls (2 after a strike, 1 after a spare). */
   function bowlRes(pi, pl) { var b = state.bowl[pi]; return b && b[pl.id] ? b[pl.id] : null; }
   function isNum(v) { return typeof v === "number" && !isNaN(v); }
+  /* One frame's result: p1 and p2 are the pins knocked down in each bowl. Strike = 10 in bowl 1. The last frame adds bonus bowls b1 and b2. */
+  function bowlType(r) {
+    if (!r || !isNum(r.p1) || r.p1 < 0 || r.p1 > 10) return null;
+    if (r.p1 === 10) return "X";
+    if (!isNum(r.p2) || r.p2 < 0 || r.p2 > 10 - r.p1) return null;
+    return r.p1 + r.p2 === 10 ? "S" : "O";
+  }
   /* The bowls thrown in one frame, or null while the result is not complete. */
   function bowlRolls(r, last) {
-    if (!r) return null;
-    var rolls;
-    if (r.t === "X") rolls = [10];
-    else if (r.t === "S") { if (!isNum(r.l1) || r.l1 < 1 || r.l1 > 9) return null; rolls = [10 - r.l1, r.l1]; }
-    else if (r.t === "O") { if (!isNum(r.l1) || !isNum(r.l2) || r.l1 < 1 || r.l1 > 10 || r.l2 < 1 || r.l2 > r.l1) return null; rolls = [10 - r.l1, r.l1 - r.l2]; }
-    else return null;
-    if (last && r.t !== "O") {
-      var need = r.t === "X" ? 2 : 1;
+    var t = bowlType(r);
+    if (!t) return null;
+    var rolls = t === "X" ? [10] : [r.p1, r.p2];
+    if (last && t !== "O") {
       if (!isNum(r.b1) || r.b1 < 0 || r.b1 > 10) return null;
       rolls.push(r.b1);
-      if (need === 2) { if (!isNum(r.b2) || r.b2 < 0 || r.b2 > (r.b1 === 10 ? 10 : 10 - r.b1)) return null; rolls.push(r.b2); }
+      if (t === "X") { if (!isNum(r.b2) || r.b2 < 0 || r.b2 > (r.b1 === 10 ? 10 : 10 - r.b1)) return null; rolls.push(r.b2); }
     }
     return rolls;
   }
   function bowlComplete(r, last) { return !!bowlRolls(r, last); }
   function bowlNote(r, rolls, last) {
-    var m = function (n) { return n === 10 ? "X" : n === 0 ? "-" : String(n); };
+    var m = function (n) { return n === 10 ? "X" : n === 0 ? "-" : String(n); }, t = bowlType(r);
     if (!rolls) return "";
-    if (r.t === "X") return last ? "X " + (rolls[1] === 10 ? "X" : m(rolls[1])) + " " + (rolls[2] === 10 ? "X" : rolls[1] < 10 && rolls[1] + rolls[2] === 10 ? "/" : m(rolls[2])) : "X";
-    if (r.t === "S") return m(rolls[0]) + " /" + (last ? " " + (rolls[2] === 10 ? "X" : m(rolls[2])) : "");
+    if (t === "X") return last ? "X " + (rolls[1] === 10 ? "X" : m(rolls[1])) + " " + (rolls[2] === 10 ? "X" : rolls[1] < 10 && rolls[1] + rolls[2] === 10 ? "/" : m(rolls[2])) : "X";
+    if (t === "S") return m(rolls[0]) + " /" + (last ? " " + (rolls[2] === 10 ? "X" : m(rolls[2])) : "");
     return m(rolls[0]) + " " + m(rolls[1]);
   }
   /* One player's card: per frame the rolls, the frame score (null until its bonus bowls are known) and the running total. */
@@ -2163,17 +2232,17 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     for (var i = 0; i < fr.length; i++) {
       var f = fr[i];
       if (!f.rolls) { out.push(null); ok = false; continue; }
-      var last = i === fr.length - 1, sc = null;
-      if (last || f.r.t === "O") sc = f.rolls.reduce(function (a, b) { return a + b; }, 0);
+      var last = i === fr.length - 1, sc = null, ft = bowlType(f.r);
+      if (last || ft === "O") sc = f.rolls.reduce(function (a, b) { return a + b; }, 0);
       else {
         var nxt = [];
         for (var k = i + 1; k < fr.length && nxt.length < 2; k++) { if (!fr[k].rolls) break; nxt = nxt.concat(fr[k].rolls); }
-        var need = f.r.t === "X" ? 2 : 1;
+        var need = ft === "X" ? 2 : 1;
         if (nxt.length >= need) sc = 10 + nxt.slice(0, need).reduce(function (a, b) { return a + b; }, 0);
       }
-      if (sc == null || !ok) { ok = false; out.push({ sc: null, total: null, t: f.r.t, rolls: f.rolls, note: bowlNote(f.r, f.rolls, last) }); continue; }
+      if (sc == null || !ok) { ok = false; out.push({ sc: null, total: null, t: ft, rolls: f.rolls, note: bowlNote(f.r, f.rolls, last) }); continue; }
       total += sc;
-      out.push({ sc: sc, total: total, t: f.r.t, rolls: f.rolls, note: bowlNote(f.r, f.rolls, last) });
+      out.push({ sc: sc, total: total, t: ft, rolls: f.rolls, note: bowlNote(f.r, f.rolls, last) });
     }
     return out;
   }
@@ -2181,50 +2250,82 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var eff = state.lastEff || [], last = eff.indexOf(pi) === eff.length - 1;
     return state.players.filter(function (pl) { return !bowlComplete(bowlRes(pi, pl), last); });
   }
-  function nin(cls, pi, pl, key, ph, val, label, max) {
-    return '<label class="blab"><span>' + esc(ph) + '</span><input class="bin" type="number" inputmode="numeric" min="0" max="' + max + '" step="1" data-bh="' + pi + '" data-bp="' + pl.id + '" data-bk="' + key + '" value="' + (val == null ? "" : val) + '" placeholder="0-' + max + '" aria-label="' + esc(label) + '"></label>';
-  }
   /* What is still missing for one player's bowling result, in words. */
-  function bowlWhy(r, last, u) {
-    if (!r || !r.t) return "choose Strike, Spare or Open";
-    if (r.t === "S" && !isNum(r.l1)) return "enter the " + u + " left after bowl 1";
-    if (r.t === "S" && (r.l1 < 1 || r.l1 > 9)) return "the " + u + " left after bowl 1 must be 1 to 9";
-    if (r.t === "O") {
-      if (!isNum(r.l1)) return "enter the " + u + " left after bowl 1";
-      if (!isNum(r.l2)) return "enter the " + u + " left after bowl 2";
-      if (r.l1 < 1 || r.l2 < 1 || r.l2 > r.l1) return "bowl 2 must leave at least 1 and no more than bowl 1 did, otherwise choose Spare";
-    }
-    if (last && r.t !== "O") {
-      if (!isNum(r.b1)) return "enter the bonus bowl pins";
-      if (r.t === "X" && !isNum(r.b2)) return "enter the second bonus bowl pins";
-      if (r.t === "X" && r.b1 < 10 && r.b1 + r.b2 > 10) return "the two bonus bowls cannot add up to more than 10";
+  function bowlWhy(r, last) {
+    if (!r || !isNum(r.p1)) return "tap how many pins went down in bowl 1";
+    var t = bowlType(r);
+    if (!t) return "tap how many pins went down in bowl 2";
+    if (last && t !== "O") {
+      if (!isNum(r.b1)) return "tap the pins for bonus bowl 1";
+      if (t === "X" && !isNum(r.b2)) return "tap the pins for bonus bowl 2";
     }
     return "finish the numbers";
+  }
+  var PIN_XY = (function () { var a = [], rr, c; for (rr = 0; rr < 4; rr++) for (c = 0; c <= rr; c++) a.push([32 + (c - rr / 2) * 13, 44 - rr * 12]); return a; })();
+  var PIN_KNOCK = [0, 1, 2, 4, 3, 5, 7, 8, 6, 9];
+  /* Ten pins in a triangle: standing ones are solid, knocked ones are faint. */
+  function bowlPins(down) {
+    var gone = {}, k, s = '<svg class="bpins" viewBox="0 0 64 52" width="64" height="52" role="img" aria-label="' + (10 - down) + ' of 10 pins standing">';
+    for (k = 0; k < down; k++) gone[PIN_KNOCK[k]] = 1;
+    PIN_XY.forEach(function (xy, i) {
+      s += gone[i] ? '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="4.6" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="2 2"/>'
+        : '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="4.8" fill="#fff" stroke="#C0392D" stroke-width="2.2"/>';
+    });
+    return s + '</svg>';
+  }
+  function bchips(pi, pl, key, max, label, val) {
+    var s = '<div class="bl">' + label + '</div><div class="bchips" role="group" aria-label="' + esc(label) + ', ' + esc(pl.name) + '">';
+    for (var v = 0; v <= max; v++) {
+      var on = val === v, txt = key === "p1" && v === 10 ? "X" : (key === "p2" && v === max && v > 0) ? "/" : String(v);
+      s += '<button type="button" class="bn' + (on ? " on" : "") + (txt === "X" || txt === "/" ? " wide" : "") + '" data-bn="' + pi + ':' + pl.id + ':' + key + ':' + v + '" aria-pressed="' + on + '" aria-label="' + v + (txt === "X" ? " pins, a strike" : txt === "/" ? " pins, a spare" : " pins") + '">' + txt + '</button>';
+    }
+    return s + '</div>';
+  }
+  function bowlSet(pi, id, key, v) {
+    var b = state.bowl[pi] = state.bowl[pi] || {}, r = b[id] = b[id] || {}, was = bowlType(r);
+    v = Math.max(0, Math.min(10, v));
+    r[key] = v;
+    if (key === "p1") { if (v === 10) delete r.p2; else if (isNum(r.p2) && r.p2 > 10 - v) r.p2 = 10 - v; }
+    if (key === "b1" && bowlType(r) === "X" && isNum(r.b2) && r.b2 > (v === 10 ? 10 : 10 - v)) r.b2 = v === 10 ? 10 : 10 - v;
+    if (bowlType(r) !== was) { delete r.b1; delete r.b2; }
   }
   function bowlBox(pi, active, last, eff) {
     var done = !!state.done[pi], it = bowlItem(pi), k = eff.indexOf(pi), isLast = k === eff.length - 1, out = "";
     if (!state.players.length) return '<span class="gnote">Add who\'s coming to score this frame.</span>';
     if (!done && pi !== active) return '<span class="gnote">Scoring opens once the frame before is locked in.</span>';
+    if (!done) {
+      out += '<div class="bhow"><div class="bhow-t">How this frame works</div><ul>' +
+        '<li><b>The 10 pins:</b> ' + esc(it.rack) + '</li>' +
+        '<li><b>Bowl 1:</b> ' + esc(it.b1) + '</li>' +
+        '<li><b>Bowl 2:</b> ' + esc(it.b2) + '</li>' +
+        '<li><b>Pins left standing:</b> ' + esc(it.left.replace(/^Pins left = /, "")) + '</li></ul>' +
+        '<p class="bsc"><b>Scoring:</b> ' + esc(BOWL_SCORE) + (isLast ? ' <b>Last frame:</b> a strike earns 2 bonus bowls and a spare earns 1. Each bonus bowl is a fresh rack of 10 for this challenge.' : '') + '</p></div>';
+    }
     out += '<div class="gcard">';
     state.players.forEach(function (pl) {
-      var r = bowlRes(pi, pl), c = bowlCard(pl, eff)[k];
+      var r = bowlRes(pi, pl) || {}, c = bowlCard(pl, eff)[k], t = bowlType(r);
       var pts = !c ? "" : c.sc == null ? "waiting on bonus bowls" : "+" + c.sc + " (total " + c.total + ")";
       if (done) {
-        var lab = !c ? "–" : (r.t === "X" ? "Strike" : r.t === "S" ? "Spare" : "Open") + ", " + c.note;
+        var lab = !c ? "–" : (t === "X" ? "Strike" : t === "S" ? "Spare" : "Open") + ", " + c.note;
         out += '<div class="bgrow"><div class="bgname"><span>' + esc(pl.name) + '</span><span class="bgpts">' + pts + '</span></div><div class="gnote">' + lab + '</div></div>';
-      } else {
-        var T = [["X", "Strike"], ["S", "Spare"], ["O", "Open"]], u = it.u, extra = "", hint = "";
-        if (r && r.t === "S") { extra += nin("", pi, pl, "l1", u + " left after bowl 1", r.l1, u + " left after the first bowl, " + pl.name, 9); }
-        if (r && r.t === "O") { extra += nin("", pi, pl, "l1", u + " left after bowl 1", r.l1, u + " left after the first bowl, " + pl.name, 10) + nin("", pi, pl, "l2", u + " left after bowl 2", r.l2, u + " left after the second bowl, " + pl.name, 10); }
-        if (isLast && r && r.t === "S") extra += nin("", pi, pl, "b1", "bonus bowl pins", r.b1, "Bonus bowl pins, " + pl.name, 10);
-        if (isLast && r && r.t === "X") extra += nin("", pi, pl, "b1", "bonus 1 pins", r.b1, "Bonus bowl 1 pins, " + pl.name, 10) + nin("", pi, pl, "b2", "bonus 2 pins", r.b2, "Bonus bowl 2 pins, " + pl.name, 10);
-        out += '<div class="bgrow"><div class="bgname"><span>' + esc(pl.name) + '</span><span class="bgpts">' + pts + '</span></div><div class="bgbtns" role="group" aria-label="' + esc(pl.name) + ' at ' + esc(state.pubs[pi].name) + '">' +
-          T.map(function (t) { return '<button type="button" class="bgb' + (r && r.t === t[0] ? " on" : "") + '" data-bres="' + pi + ':' + pl.id + ':' + t[0] + '" aria-pressed="' + !!(r && r.t === t[0]) + '">' + t[1] + '</button>'; }).join("") + extra + '</div></div>';
+        return;
       }
+      var down = isNum(r.p1) ? r.p1 + (t === "X" ? 0 : isNum(r.p2) ? r.p2 : 0) : 0, status;
+      if (!isNum(r.p1)) status = "Bowl 1: how many of the 10 pins went down?";
+      else if (t === "X") status = "Strike! All 10 down. Scores 10, plus your next 2 bowls.";
+      else if (!isNum(r.p2)) status = (10 - r.p1) + " pin" + (10 - r.p1 === 1 ? "" : "s") + " left standing. Bowl 2: how many of those went down?";
+      else if (t === "S") status = "Spare! Cleared on bowl 2. Scores 10, plus your next bowl.";
+      else status = "Open frame: " + (r.p1 + r.p2) + " pin" + (r.p1 + r.p2 === 1 ? "" : "s") + " scored, " + (10 - r.p1 - r.p2) + " left standing.";
+      out += '<div class="bgrow"><div class="bgname"><span>' + esc(pl.name) + '</span><span class="bgpts">' + pts + '</span></div><div class="bwrap"><div class="bcol">' +
+        bchips(pi, pl, "p1", 10, "Bowl 1: pins down", isNum(r.p1) ? r.p1 : null) +
+        (isNum(r.p1) && r.p1 < 10 ? bchips(pi, pl, "p2", 10 - r.p1, "Bowl 2: pins down (of the " + (10 - r.p1) + " left)", isNum(r.p2) ? r.p2 : null) : "") +
+        (isLast && t && t !== "O" ? bchips(pi, pl, "b1", 10, "Bonus bowl 1: fresh rack of 10", isNum(r.b1) ? r.b1 : null) : "") +
+        (isLast && t === "X" && isNum(r.b1) ? bchips(pi, pl, "b2", r.b1 === 10 ? 10 : 10 - r.b1, "Bonus bowl 2" + (r.b1 === 10 ? ": fresh rack of 10" : ": the " + (10 - r.b1) + " left"), isNum(r.b2) ? r.b2 : null) : "") +
+        '<div class="bstat">' + status + '</div></div><div class="bpcol">' + bowlPins(down) + '<span class="bpn">' + (10 - down) + ' standing</span></div></div></div>';
     });
     out += '</div>';
     out += done ? '<span class="gnote">Locked in. Tap the tick to edit.</span>'
-      : '<span class="gnote">Strike: all 10 cleared in one bowl. Spare: cleared on the second bowl. Open: some left. Enter what was left after each bowl' + (isLast ? ", plus the bonus bowls for this last pub" : "") + '. Then ' + (last ? "tap Pub completed to lock it in." : "tap Directions or Pub completed to lock it in.") + '</span>';
+      : '<span class="gnote">Tap the pins for every player, then ' + (last ? "tap Pub completed to lock it in." : "tap Directions or Pub completed to lock it in.") + '</span>';
     return out;
   }
   function renderBowlResults(eff) {
@@ -3576,13 +3677,13 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       render();
       return;
     }
-    var br = e.target.closest("[data-bres]");
+    var br = e.target.closest("[data-bn]");
     if (br) {
-      var bp = br.getAttribute("data-bres").split(":"), bpi = +bp[0], bid = +bp[1], bt = bp[2];
-      state.bowl[bpi] = state.bowl[bpi] || {};
-      var prev = state.bowl[bpi][bid] || {};
-      state.bowl[bpi][bid] = { t: bt, l1: bt === "X" ? 0 : prev.l1 == null ? null : (bt === "S" && (prev.l1 < 1 || prev.l1 > 9) ? null : prev.l1), l2: bt === "O" ? prev.l2 : null, b1: prev.b1, b2: prev.b2 };
+      var bat = br.getAttribute("data-bn"), bp = bat.split(":");
+      bowlSet(+bp[0], +bp[1], bp[2], +bp[3]);
+      var bm0 = document.querySelector('[data-golfmsg="' + bp[0] + '"]'); if (bm0) bm0.hidden = true;
       render();
+      var nb = document.querySelector('[data-bn="' + bat + '"]'); if (nb) { try { nb.focus({ preventScroll: true }); } catch (e2) { nb.focus(); } }
       return;
     }
     if (e.target.closest("[data-wheel]")) { openWheel(); return; }
