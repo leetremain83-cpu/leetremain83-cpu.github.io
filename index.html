@@ -403,6 +403,15 @@ input[type="text"], select { border-radius: 10px; }
 .tenpanel { border-top: 5px solid #C8E61F; border-radius: 16px; }
 .tscore { font-family: var(--font-display); font-size: 1.15rem; text-align: center; line-height: 1.25; text-wrap: balance; }
 .tsets { text-align: center; font-weight: 700; color: var(--accent); }
+.tenteams { padding: 12px 14px; }
+.tcols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.tcol { border: 1.5px solid var(--line); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--card); }
+.tcol-A { border-top: 5px solid #2F6FDE; }
+.tcol-B { border-top: 5px solid #E0483C; }
+.tcol-h { font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+.tcol-h span { font-size: 0.8rem; opacity: .7; }
+.tpl { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-weight: 700; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.tpl i { font-style: normal; font-size: 0.78rem; opacity: .65; white-space: nowrap; }
 .tsides { display: flex; flex-direction: column; gap: 6px; }
 .tsides .bgrow { flex-direction: row; align-items: center; justify-content: space-between; }
 .gamebody.tennis section[aria-labelledby="l3b"] { display: none; }
@@ -1197,8 +1206,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
           <li>Winning the pub wins the game. First side to 6 games wins the set. If nobody gets there, most games by the last pub wins.</li>
         </ol>
       </details>
-      <div class="label">Pick your sides</div>
-      <div class="tsides" id="tenSides"></div>
+      <div class="foot">Pick the teams in the Pick teams box, just under Who's coming.</div>
       <div class="foot" id="tenNote" hidden></div>
       <button type="button" class="btn ghost" id="tenShuffle">New challenge at every pub</button>
     </div>
@@ -1233,7 +1241,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
         <summary>How it works</summary>
         <ol>
           <li>Every pub is a turn at the table. Players alternate between reds and colours to build the highest break.</li>
-          <li>You must pot a red (1 point) at one pub before you can try a colour at the next. After a colour, you are back on the reds.</li>
+          <li>Each turn is either a red or a colour, never a choice of both. You start on a red (1 point). If you pot it, your next pub is a colour, and only colours are offered. After a colour, or a missed ball, you are back on a red.</li>
           <li>Not completing your challenge in the allotted time is a foul. It ends your break and gives 4 points to the next player.</li>
           <li>Most points wins. The highest break is shown too, and breaks ties.</li>
         </ol>
@@ -1437,6 +1445,11 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       <form class="row" id="whoForm"><input type="text" id="whoName" maxlength="20" placeholder="Add a name" autocomplete="off" aria-label="Name of someone coming"><button class="btn" type="submit">Add</button></form>
       <div class="foot">These names go onto the Shot Stop wheel and the Pub Golf scorecard.</div>
     </div>
+  </section>
+
+  <section class="tenteams" id="tenTeams" aria-label="Pick teams" hidden>
+    <div class="label">Pick teams</div>
+    <div id="tenSides"></div>
   </section>
 
   <section class="crksb" id="crkBoard" aria-label="Cricket scoreboard" hidden>
@@ -2143,7 +2156,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     if (state.rgOn) { if (!rgReady()) return "Put at least one player in each team in the Pub Rugby box first."; return rgWhy(pi); }
     if (state.f1On) return f1Why(pi);
     if (state.snkOn) { var sm = snkMissing(pi); return sm.length ? "Not done yet. Pick a ball and mark Potted or Foul for " + sm.map(function (pl) { return pl.name; }).join(", ") + "." : ""; }
-    if (state.tenOn) { if (!tenReady()) return "Put at least one player on each side in the Pub Tennis box first."; return tGame(pi).win ? "" : "Play the game out first. Give points until someone wins it (or tap Game to a side)."; }
+    if (state.tenOn) { if (!tenReady()) return "Put at least one player on each team in the Pick teams box, under Who's coming, first."; return tGame(pi).win ? "" : "Play the game out first. Give points until someone wins it (or tap Game to a side)."; }
     if (state.hoopOn) { var hm = hoopMissing(pi); if (hm.length) return "Not done yet. " + hm.map(function (pl) { var r = hoopRes(pi, pl); return pl.name + ": " + (!r || r.tier == null ? "pick Free throw, 2-pointer or 3-pointer, then tap Scored or Missed" : "tap Scored or Missed"); }).join(". ") + "."; return ""; }
     var miss = state.bowlOn ? bowlMissing(pi) : missingScores(pi);
     if (state.bowlOn && miss.length) { var bl2 = eff.indexOf(pi) === eff.length - 1, un = 0; return "Not done yet. " + miss.map(function (pl) { return pl.name + ": " + bowlWhy(bowlRes(pi, pl), bl2); }).join(". ") + "."; }
@@ -2522,7 +2535,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   }
   function tenName(sd) {
     var names = state.players.filter(function (pl) { return state.ten.side[pl.id] === sd; }).map(function (pl) { return pl.name; });
-    return names.length ? names.join(" & ") : "Side " + sd;
+    return names.length ? names.join(" & ") : "Team " + sd;
   }
   function tenReady() { var n = tenSides(); return n.A > 0 && n.B > 0; }
   function tenAssign(eff) { eff.forEach(function (pi) { if (state.ten.ch[pi] == null) state.ten.ch[pi] = rnd(TEN_POOL.length); }); }
@@ -2585,16 +2598,18 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     $("tenPanel").hidden = !on;
     var st = on ? tenSet(eff) : { A: 0, B: 0 };
     $("tenSub").textContent = on ? "On. Set score " + st.A + "–" + st.B + " in games." : "Every pub is a game, first to 6 wins the set";
-    if (!on) return;
+    if (!on) { $("tenTeams").hidden = true; return; }
     tenSides(); tenAssign(eff);
-    $("tenSides").innerHTML = state.players.length ? state.players.map(function (pl) {
-      var sd = state.ten.side[pl.id];
-      return '<div class="bgrow"><div class="bgname"><span>' + esc(pl.name) + '</span></div><div class="bgbtns">' +
-        ["A", "B"].map(function (x) { return '<button type="button" class="bgb' + (sd === x ? " on" : "") + '" data-tside="' + pl.id + ':' + x + '" aria-pressed="' + (sd === x) + '">Side ' + x + '</button>'; }).join("") + '</div></div>';
-    }).join("") : '<div class="gnote">Add who\'s coming above to pick sides.</div>';
+    var tt = $("tenTeams"); tt.hidden = !on;
+    $("tenSides").innerHTML = state.players.length ? '<div class="tcols">' + ["A", "B"].map(function (x) {
+      var mem = state.players.filter(function (pl) { return state.ten.side[pl.id] === x; });
+      return '<div class="tcol tcol-' + x + '"><div class="tcol-h">Team ' + x + '<span>' + mem.length + '</span></div>' + (mem.length ? mem.map(function (pl) {
+        return '<button type="button" class="tpl" data-tside="' + pl.id + ':' + (x === "A" ? "B" : "A") + '" aria-label="' + esc(pl.name) + ' is in Team ' + x + '. Tap to move to Team ' + (x === "A" ? "B" : "A") + '"><span>' + esc(pl.name) + '</span><i>' + (x === "A" ? "→ B" : "← A") + '</i></button>';
+      }).join("") : '<div class="gnote">Nobody yet</div>') + '</div>';
+    }).join("") + '</div><button type="button" class="btn ghost" data-tshuf="1">Shuffle teams</button><div class="gnote">Tap a name to move them to the other team.</div>' : '<div class="gnote">Add who\'s coming above to pick teams.</div>';
     var note = $("tenNote");
     note.hidden = false;
-    note.textContent = !tenReady() && state.players.length ? "Put at least one player on each side to start." : eff.length < 6 ? "With " + eff.length + " pubs nobody can reach 6 games, so the side with the most games at the end wins. Choose 6 or more pubs to play a full set." : "";
+    note.textContent = !tenReady() && state.players.length ? "Put at least one player on each team to start." : eff.length < 6 ? "With " + eff.length + " pubs nobody can reach 6 games, so the side with the most games at the end wins. Choose 6 or more pubs to play a full set." : "";
     note.hidden = !note.textContent;
   }
   /* ---- Pub Formula 1: finishing order at every pub, pit stops, 10 point penalties ---- */
@@ -2685,7 +2700,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
     var i = eff.indexOf(pi); if (i <= 0) return false;
     var r = snkRes(eff[i - 1], pl); return !!(r && r.pick === "R" && r.ok === true);
   }
-  function snkValid(pi, pl, eff) { var r = snkRes(pi, pl); return !!r && !!r.pick && r.ok != null && (r.pick === "R" || (!!snkCol(r.pick) && snkCan(pi, pl, eff))); }
+  function snkValid(pi, pl, eff) { var r = snkRes(pi, pl); return !!r && !!r.pick && r.ok != null && (r.pick === "R" ? !snkCan(pi, pl, eff) : (!!snkCol(r.pick) && snkCan(pi, pl, eff))); }
   function snkMissing(pi) { var eff = state.lastEff || []; return state.players.filter(function (pl) { return !snkValid(pi, pl, eff); }); }
   function snkTable(eff) {
     var st = {}, n = state.players.length;
@@ -2714,10 +2729,10 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
         var nm = !r || !r.pick ? "–" : (r.pick === "R" ? "Red" : (snkCol(r.pick) ? snkCol(r.pick)[1] : "")) + (r.ok ? ", potted" : ", foul");
         out += '<div class="bgrow"><div class="bgname"><span>' + esc(pl.name) + '</span><span class="bgpts">' + pts + '</span></div><div class="gnote">' + nm + '</div></div>';
       } else {
-        var picks = '<button type="button" class="bgb' + (r && r.pick === "R" ? " on" : "") + '" data-sres="' + pi + ':' + pl.id + ':R" aria-pressed="' + !!(r && r.pick === "R") + '"><span class="sdot" style="background:#E0483C"></span>Red (1)</button>';
+        var picks = can ? "" : '<button type="button" class="bgb' + (r && r.pick === "R" ? " on" : "") + '" data-sres="' + pi + ':' + pl.id + ':R" aria-pressed="' + !!(r && r.pick === "R") + '"><span class="sdot" style="background:#E0483C"></span>Red (1)</button>';
         if (can) picks += SNK_COL.map(function (c) { return '<button type="button" class="bgb' + (r && r.pick === c[0] ? " on" : "") + '" data-sres="' + pi + ':' + pl.id + ':' + c[0] + '" aria-pressed="' + !!(r && r.pick === c[0]) + '"><span class="sdot" style="background:' + c[3] + '"></span>' + c[1] + ' (' + c[2] + ')</button>'; }).join("");
         out += '<div class="bgrow"><div class="bgname"><span>' + esc(pl.name) + '</span><span class="bgpts">' + pts + '</span></div>' +
-          '<div class="gnote">Break so far: ' + (can ? "on a red, colours unlocked" : "pot a red to unlock the colours") + '</div>' +
+          '<div class="gnote">' + (can ? "You potted a red at the last pub, so this turn is a colour." : "This turn is a red. Pot it to be on a colour at the next pub.") + '</div>' +
           '<div class="bgbtns" role="group" aria-label="Ball for ' + esc(pl.name) + '">' + picks + '</div>' +
           '<div class="bgbtns"><button type="button" class="bgb' + (r && r.ok === true ? " on" : "") + '" data-sres="' + pi + ':' + pl.id + ':ok">Potted</button><button type="button" class="bgb' + (r && r.ok === false ? " on" : "") + '" data-sres="' + pi + ':' + pl.id + ':foul">Foul</button></div></div>';
       }
@@ -3152,6 +3167,8 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       var act = document.querySelector(".games section:not([hidden]):not(.who)");
       if (act && act.nextElementSibling !== whoEl) act.after(whoEl);
     } else if (whoEl.parentNode !== gb) gb.insertBefore(whoEl, gb.firstChild);
+    var ttEl = $("tenTeams");
+    if (whoEl.nextElementSibling !== ttEl) whoEl.after(ttEl);
     $("gamesLabel").textContent = anyGame ? "Your game" : "Pick a game to start";
     $("gamesLabel").hidden = !!anyGame;
     var wasIn = document.body.classList.contains("ingame");
@@ -3748,7 +3765,7 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
       state.snk.res[spi] = state.snk.res[spi] || {};
       var so = state.snk.res[spi][sid] || (state.snk.res[spi][sid] = { pick: null, ok: null });
       if (sv === "ok") so.ok = true; else if (sv === "foul") so.ok = false;
-      else if (sv === "R" || snkCan(spi, playerById(sid), state.lastEff || [])) so.pick = sv;
+      else if (sv === "R" ? !snkCan(spi, playerById(sid), state.lastEff || []) : snkCan(spi, playerById(sid), state.lastEff || [])) so.pick = sv;
       render();
       return;
     }
@@ -4913,6 +4930,11 @@ body:not(.ingame) .games .shotbtn svg.bico, .gpitem svg { width: 44px; height: 4
   });
   $("tenShuffle").addEventListener("click", function () { state.ten.ch = {}; render(); });
   $("tenSides").addEventListener("click", function (e) {
+    if (e.target.closest("[data-tshuf]")) {
+      var sh = state.players.slice(); for (var si = sh.length - 1; si > 0; si--) { var sj = Math.floor(Math.random() * (si + 1)), st2 = sh[si]; sh[si] = sh[sj]; sh[sj] = st2; }
+      sh.forEach(function (pl, k) { state.ten.side[pl.id] = k % 2 ? "B" : "A"; });
+      render(); return;
+    }
     var b = e.target.closest("[data-tside]");
     if (!b) return;
     var q = b.getAttribute("data-tside").split(":");
