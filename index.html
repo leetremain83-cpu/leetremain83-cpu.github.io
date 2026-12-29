@@ -385,7 +385,7 @@ input[type="text"], select { border-radius: 10px; }
 .stop .num { background: var(--sc, var(--accent)); color: var(--scfg, var(--accent-fg)); width: 36px; height: 36px; font-size: 1.05rem; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2); }
 .stop.done .num { background: var(--ok); color: var(--ok-fg); }
 .stop.skip .num { background: var(--bad); color: var(--bad-fg); }
-.stopart { position: absolute; top: 14px; right: 12px; width: 22px; height: 36px; }
+.stopart { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; }
 .chgbtn { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: rgba(255,255,255,.22); border: 1.5px solid rgba(255,255,255,.55); border-radius: 12px; padding: 4px 6px; cursor: pointer; color: inherit; font: inherit; font-size: 0.62rem; font-weight: 700; line-height: 1.1; min-width: 44px; min-height: 44px; }
 .chgbtn svg { width: 18px; height: 30px; }
 .chgbtn:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
@@ -952,6 +952,7 @@ body:not(.ingame) .games .shotbtn svg.bico, body:not(.ingame) .games .shotbtn .b
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="beer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD25A"/><stop offset="1" stop-color="#F0971A"/></linearGradient>
+    <symbol id="pin3d" viewBox="0 0 1 1"><image href="data:image/webp;base64,UklGRpAEAABXRUJQVlA4WAoAAAAQAAAAfwAAfwAAQUxQSGoBAAABkBXbbiRJAiIgIiIgAmIiAmIgIqK/bkvxXi+zRETEBMh/XTWyuvumc9LTH6wg5P3JMjbZn3cu2S+diffTUh5abzp5nH5tNOpZsvB+z+IMGIkc8G9f0PNvkg8ISX13WUg+Cxr2qoTneWRE5D45QlT7ZQnTfNJGxPrtJZKPWmlovz40zrOiUc/aSFi/DxIxkCRyoEk0Ox1xCk4vRoJCjuSPWNHrH41DIUf822cUzohQ9InLwSaSg084BW9yWiNtBKpnS+FlTyc663kDVwsKW/TGgFYrCln0TgN2lyQu6624zhqHVWsSlfVeVLFIQeUiB9WLD73E5JsuvcZ06OXfFBdTbEpM/pVyTLLJQNUiAZ17EpXvCVS6R1HJ3XIFdmwJXLqkBHjuOMhshyKTuyEEui4oAX/mDJ3U1BH4PnQFvJ7qYQUXvfAYMuudh14nLjlLGpjYXeHIRDTuVKrg98j76KYLUXeP/KC7q/yjGVZQOCAAAwAAcBMAnQEqgACAAD5RJpBFo6IhkQWoOAUEs4Q4AM2MQG2AeZX/ZqlV8pI7Xrg80SpKKkEz0fNUGYqWxJB+RO+k2gQ7B0wohQofMT6PV888lB8/xBARx8aKQh8LMhRXruaQnicVbXxzNUBKEbpAyz1AJqlHxyWEL2u/GfsNtDiFb5eNeQm9m18/vfze4he3gQP8n2wsk9z908xnrJUoTly6qxZeBgAA/t/oJ3//tghO56JPoS/on0k4kP//bBOfQaKWjPFVZf6Hu+a8FXwsuBRdWP3StM3xt3mutMyimX8rdEHit4MtUtwtTX4vFQxo4hTMceXeDXOhCtrlJCKV2Z88LHyE2vZf/r6fSTJEfWqVX+fGRnAI1ayNMJbb0WV3Epn98N8tZ8vetHuP//OY/797V96+6qP6zz9X//oN35gVepEbtUkUIaJAyJryCBakZg8YkIuo0sYhvXB3r2iAWggSLzLtFLCvOXc9xhdBuoFO4gUcuP/3/puguyX6p3aJCS/9H/XQAfczSVvgeWe0QKwFvhcl78t6VlKN9e7XY8rvw9UdfrXdcvw4e+JilZxmZxHlXPgbeIgXn/m4zCfaEUZUOxWKEDkrfF/sqZZkkP83r/fudb7vzrN7uC5fEPzoZooC+4zj+YBIvzrmwbE2Jb9ARGrby1NyMbqhqCxXMGV3xUQoITxv8R5LUeqZL+U7fs5EI0IqymOTHY2H//xjhG2DXQKDbGVrM9zRjEpuESj7Sf//vKhQgr0i6Y19NGb7euAWhbnNSLj8lzgWruTj4J0chF8eVCjww1qHz4a8e88zjBkFB5ILO+AFqCHH9tvba9/lfo8ytepj1dQ6sTIpAhOfWrKi7UoUC5Nmh6xKB/JJY/8bxioN4wA9bU0hcirFsxJ4C6m8y2deFzpX7nCEfu7CFqugKRDli36cvy3LGgTkBjUviKzYettb3hBikpaSBSfd8FPXTpSiyRP5GfdGTYi272qxt6eqs9rbrK7O1M0UCycUHofAmehn3ZZ5ioZ9AAAA" width="1" height="1"/></symbol>
     <symbol id="pint" viewBox="0 0 60 100">
       <path d="M6 18h48l-6 74q-.6 6-6 6H18q-5.4 0-6-6z" fill="url(#beer)" stroke="#B87300" stroke-opacity=".45" stroke-width="1.5"/>
       <path d="M14 30h5l2 56h-4z" fill="#fff" opacity=".38"/>
@@ -2360,7 +2361,7 @@ body:not(.ingame) .games .shotbtn svg.bico, body:not(.ingame) .games .shotbtn .b
     for (k = 0; k < down; k++) gone[PIN_KNOCK[k]] = 1;
     PIN_XY.forEach(function (xy, i) {
       s += gone[i] ? '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="4.6" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="2 2"/>'
-        : '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="4.8" fill="#fff" stroke="#C0392D" stroke-width="2.2"/>';
+        : '<use href="#pin3d" x="' + (xy[0] - 6.5) + '" y="' + (xy[1] - 7.5) + '" width="13" height="13"/>';
     });
     return s + '</svg>';
   }
@@ -3651,7 +3652,7 @@ body:not(.ingame) .games .shotbtn svg.bico, body:not(.ingame) .games .shotbtn .b
       if (isShot) btns += '<button type="button" class="wheelbtn" data-wheel="1">Open the wheel</button>';
       if (!d && !state.fixed && !state.bowlOn) btns += '<button type="button" class="skipbtn" data-skip="' + pi + '">' + (sk ? "Undo skip" : "Skip pub") + '</button>';
       if (!sk) btns += '<button type="button" class="fin" data-toggle="' + pi + '">' + (d ? "Done, tap to undo" : "Pub completed") + '</button>';
-      html += '<li id="stop-' + pi + '" class="stop' + (k === 0 ? " first" : "") + (d ? " done" : "") + (sk ? " skip" : "") + (isShot ? " shot" : "") + '" style="--sc:' + STOP_COLS[k % 6][0] + ';--scfg:' + STOP_COLS[k % 6][1] + '">' + (!d && !sk && (state.golfOn || state.bowlOn || state.hoopOn || state.tenOn || state.f1On || state.rgOn || state.arOn || state.hrOn || state.rrOn || state.pkOn || state.smOn || state.rlOn || state.bcOn || state.ptOn) ? '<button type="button" class="chgbtn" data-chg="' + pi + '" aria-label="Change the challenge at ' + esc(p.name) + '"><svg viewBox="0 0 60 100" aria-hidden="true"><use href="#pint"/></svg><span>Change</span></button>' : '<svg class="stopart" viewBox="0 0 60 100" aria-hidden="true"><use href="#pint"/></svg>') +
+      html += '<li id="stop-' + pi + '" class="stop' + (k === 0 ? " first" : "") + (d ? " done" : "") + (sk ? " skip" : "") + (isShot ? " shot" : "") + '" style="--sc:' + STOP_COLS[k % 6][0] + ';--scfg:' + STOP_COLS[k % 6][1] + '">' + (!d && !sk && (state.golfOn || state.bowlOn || state.hoopOn || state.tenOn || state.f1On || state.rgOn || state.arOn || state.hrOn || state.rrOn || state.pkOn || state.smOn || state.rlOn || state.bcOn || state.ptOn) ? '<button type="button" class="chgbtn" data-chg="' + pi + '" aria-label="Change the challenge at ' + esc(p.name) + '"><span class="bb" style="--i:2;width:36px;height:36px;margin:-4px 0 -4px" aria-hidden="true"></span><span>Change</span></button>' : '<span class="stopart bb" style="--i:2" aria-hidden="true"></span>') +
         (isShot ? '<span class="tag">Shot Stop</span>' : '') +
         (k === 0 ? '<span class="start">Start here</span>' : '') +
         numHtml +
