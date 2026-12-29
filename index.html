@@ -806,6 +806,9 @@ body.guest section[aria-labelledby="l1"], body.guest section[aria-labelledby="l2
 .rrnote { margin: 0; text-align: center; color: var(--muted); font-size: .88rem; }
 .rrspin { width: 100%; max-width: 280px; }
 .homebtn { position: fixed; top: 8px; right: 8px; z-index: 45; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--fg); background: var(--card); color: var(--fg); font: inherit; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.25); cursor: pointer; }
+.homebtn { width: 44px; min-width: 44px; padding: 0; font-size: 0; transition: transform .2s ease, opacity .2s ease; }
+.homebtn::before { content: "🏠"; font-size: 20px; line-height: 1; }
+.homebtn.scrolled { transform: translateY(-70px); opacity: 0; pointer-events: none; }
 .homebtn[hidden] { display: none; }
 body.ingame .gscreenbar, body .evbar { padding-right: 112px; }
 #wlResume .btn { width: 100%; }
@@ -1089,7 +1092,7 @@ body:not(.ingame) .games .shotbtn svg.bico, body:not(.ingame) .games .shotbtn .b
   </div>
 </div>
 
-<button type="button" class="homebtn" id="homeBtn" hidden aria-label="Home: back to the welcome page">🏠 Home</button>
+<button type="button" class="homebtn" id="homeBtn" hidden aria-label="Home: back to the welcome page" title="Home"></button>
 <main>
   <div class="evbar" id="evBar" hidden></div>
   <header class="hero">
@@ -5539,6 +5542,7 @@ body:not(.ingame) .games .shotbtn svg.bico, body:not(.ingame) .games .shotbtn .b
     w.hidden = false; w.scrollTop = 0; document.body.style.overflow = "hidden";
   }
   $("homeBtn").addEventListener("click", openHome);
+  (function () { var ly = window.pageYOffset || 0; window.addEventListener("scroll", function () { var y = window.pageYOffset || 0; if (y > ly + 6 && y > 80) $("homeBtn").classList.add("scrolled"); else if (y < ly - 6 || y <= 80) $("homeBtn").classList.remove("scrolled"); ly = y; }, { passive: true }); })();
   $("wlBack").addEventListener("click", function () { $("welcome").hidden = true; document.body.style.overflow = ""; });
   $("wlLeave").addEventListener("click", function () { cxAsk("leave"); });
   new MutationObserver(function () { $("homeBtn").hidden = !$("welcome").hidden; }).observe($("welcome"), { attributes: true, attributeFilter: ["hidden"] });
