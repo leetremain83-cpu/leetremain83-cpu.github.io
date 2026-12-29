@@ -4453,10 +4453,10 @@ body:not(.ingame) .games .shotbtn svg.bico, body:not(.ingame) .games .shotbtn .b
     var k = eff.indexOf(pi);
     if (k <= 0 || state.players.length < 2) return null;
     var prev = state.rr.res[eff[k - 1]];
-    return prev ? prev.pid : null;
+    return prev ? { id: prev.id, name: prev.pid } : null;
   }
   function rrCands(pi, eff) {
-    var ex = rrExempt(pi, eff), c = state.players.filter(function (p) { return p.name !== ex; });
+    var ex = rrExempt(pi, eff), c = state.players.filter(function (p) { return !ex || (ex.id != null ? p.id !== ex.id : p.name !== ex.name); });
     return c.length ? c : state.players.slice();
   }
   function rrName(n) { return n || "Player"; }
@@ -4487,8 +4487,8 @@ body:not(.ingame) .games .shotbtn svg.bico, body:not(.ingame) .games .shotbtn .b
     var res = state.rr.res[pi], done = !!state.done[pi], out = "", names, ex = rrExempt(pi, eff);
     if (res) names = res.cand.map(rrName);
     else names = rrCands(pi, eff).map(function (p) { return p.name; });
-    if (!res && ex != null) out += '<div class="rrex">🛡️ ' + esc(rrName(ex)) + ' bought the last round and is exempt here.</div>';
-    if (res && res.cand.length < state.players.length) { var exId = state.players.map(function (p) { return p.name; }).filter(function (nm) { return res.cand.indexOf(nm) < 0; })[0]; if (exId != null) out += '<div class="rrex">🛡️ ' + esc(rrName(exId)) + ' bought the last round and was exempt here.</div>'; }
+    if (!res && ex != null) out += '<div class="rrex">🛡️ ' + esc(rrName(ex.name)) + ' bought the last round and is exempt here.</div>';
+    if (res && res.exn != null) out += '<div class="rrex">🛡️ ' + esc(rrName(res.exn)) + ' bought the last round and was exempt here.</div>';
     out += rrWheel(pi, names.length ? names : ["?"], res);
     if (res) {
       var rem = RR_MS + 150 - (Date.now() - res.t);
@@ -4508,7 +4508,8 @@ body:not(.ingame) .games .shotbtn svg.bico, body:not(.ingame) .games .shotbtn .b
     if (state.players.length < 2 || state.rr.res[pi] || rrWait()) return;
     var c = rrCands(pi, eff), n = c.length, seg = 360 / n, idx = rnd(n), jit = (Math.random() - 0.5) * seg * 0.7;
     var end = 360 * 5 + (((360 - ((idx + 0.5) * seg + jit)) % 360) + 360) % 360;
-    state.rr.res[pi] = { pid: c[idx].name, cand: c.map(function (p) { return p.name; }), end: Math.round(end * 10) / 10, t: Date.now() };
+    var exo = rrExempt(pi, eff);
+    state.rr.res[pi] = { pid: c[idx].name, id: c[idx].id, exn: exo ? exo.name : null, cand: c.map(function (p) { return p.name; }), end: Math.round(end * 10) / 10, t: Date.now() };
     render();
   }
   $("route").addEventListener("click", function (e) { var b = e.target.closest("[data-rrspin]"); if (b) rrSpin(+b.getAttribute("data-rrspin")); });
