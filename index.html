@@ -1138,7 +1138,7 @@ body:not(.ingame) .games .shotbtn svg.bico, body:not(.ingame) .games .shotbtn .b
     <div id="ulTiers" role="radiogroup" aria-label="Choose a package" style="display:flex;flex-direction:column;gap:12px;margin-top:6px"></div>
     <div id="ulPick" hidden></div>
     <button type="button" class="btn lkgo" id="ulGo">Unlock</button>
-    <div class="lkfine">Standard crawl and Shot Stop are always free. Unlocked games stay unlocked on this device.</div>
+    <div class="lkfine">Standard crawl and Shot Stop are always free. While testing, games lock again when you close the app.</div>
     <div class="lkfine"><button type="button" class="lkreset" id="ulReset">Re-lock everything (testing only)</button></div>
   </div>
 </div>
@@ -5988,8 +5988,9 @@ body:not(.ingame) .games .shotbtn svg.bico, body:not(.ingame) .games .shotbtn .b
 
   /* ================= Game locks and pricing (test mode: no payment is taken) ================= */
   var UL_KEY = "pubpass_unlocked_v1";
-  var UNLOCKED = (function () { try { var a = JSON.parse(localStorage.getItem(UL_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
-  function ulSave() { try { localStorage.setItem(UL_KEY, JSON.stringify(UNLOCKED)); } catch (e) {} }
+  var UNLOCKED = []; /* test mode: kept in memory only, so every launch of the app starts locked again */
+  try { localStorage.removeItem(UL_KEY); } catch (e) {}
+  function ulSave() {}
   function isLocked(k) { return k !== "std" && UNLOCKED.indexOf(k) < 0; }
   var UL_TOTAL = GAME_LIST.length;
   var UL_TIERS = [
